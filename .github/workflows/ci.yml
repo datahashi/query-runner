@@ -1,0 +1,115 @@
+# The same gate as a local commit: fmt, clippy (tests + all features, then the shipped build),
+# tests against Postgres and Redis, and a dependency audit.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DUCKDB_VERSION: v1.4.1
+  # WHY: this job starts Postgres (with and without TLS), MySQL and ClickHouse, so their live
+  # tests must run, not skip. SQL Server is not started here, so its live test prints SKIPPED.
+  RUNNER_REQUIRE_LIVE: TEST_DATABASE_URL,TEST_PG_TLS_DSN,TEST_MYSQL_DSN,RUNNER_TEST_CLICKHOUSE_DSN
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: hashi
+        ports: ["5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379"]
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: runner
+          MYSQL_DATABASE: qr
+        ports: ["3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -uroot -prunner --silent" --health-interval 5s --health-retries 30
+      clickhouse:
+        image: clickhouse/clickhouse-server:25.8
+        env:
+          CLICKHOUSE_PASSWORD: runner
+        ports: ["8123"]
+        options: >-
+          --health-cmd "clickhouse-client --password runner -q 'SELECT 1'" --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      # WHY: a runner may share its host network with other Postgres/Redis containers,
+      # so services publish random host ports; the job context that names them is step-level only.
+      - name: Service ports and target dir
+        run: |
+          {
+            echo "TEST_DATABASE_URL=postgres://postgres:hashi@localhost:${{ job.services.postgres.ports['5432'] }}/postgres"
+            echo "TEST_REDIS_URL=redis://localhost:${{ job.services.redis.ports['6379'] }}"
+            echo "TEST_MYSQL_DSN=root:runner@tcp(localhost:${{ job.services.mysql.ports['3306'] }})/qr"
+            echo "RUNNER_TEST_CLICKHOUSE_DSN=clickhouse://default:runner@localhost:${{ job.services.clickhouse.ports['8123'] }}/default"
+            echo "CARGO_TARGET_DIR=$RUNNER_WORKSPACE/target"
+          } >> "$GITHUB_ENV"
+      # WHY: a service container cannot take server flags. This Postgres serves TLS with the
+      # image's self-signed certificate so the channel-binding login test runs (Neon requires it).
+      - name: Postgres with TLS
+        run: |
+          name="pg-tls-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "PG_TLS_NAME=$name" >> "$GITHUB_ENV"
+          docker run -d --name "$name" -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=hashi postgres:17 \
+            -c ssl=on -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem \
+            -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+          port="$(docker port "$name" 5432/tcp | head -1 | sed 's/.*://')"
+          echo "TEST_PG_TLS_DSN=postgres://postgres:hashi@localhost:$port/postgres" >> "$GITHUB_ENV"
+          for _ in $(seq 1 30); do docker exec "$name" pg_isready -q -U postgres && exit 0; sleep 1; done
+          docker logs "$name"; exit 1
+      # WHY: tests link DuckDB's prebuilt library (v1.4.1, the release the crate pins) instead of
+      # compiling its C++ source.
+      - name: DuckDB library
+        run: |
+          dir="$RUNNER_TEMP/duckdb"
+          mkdir -p "$dir"
+          case "$(uname -m)" in aarch64) arch=arm64 ;; *) arch=amd64 ;; esac
+          curl -fsSL -o "$dir/libduckdb.zip" \
+            "https://github.com/duckdb/duckdb/releases/download/$DUCKDB_VERSION/libduckdb-linux-$arch.zip"
+          unzip -q "$dir/libduckdb.zip" -d "$dir"
+          {
+            echo "DUCKDB_LIB_DIR=$dir"
+            echo "DUCKDB_INCLUDE_DIR=$dir"
+            echo "LD_LIBRARY_PATH=$dir"
+          } >> "$GITHUB_ENV"
+      # WHY: the sidecar's own tests, run from cargo test, need its toolchain.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: sidecar/go.mod
+          cache-dependency-path: sidecar/go.sum
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo clippy --workspace -- -D warnings
+      - run: cargo test --workspace
+      - name: Remove Postgres with TLS
+        if: always()
+        run: '[ -z "$PG_TLS_NAME" ] || docker rm -f "$PG_TLS_NAME"'
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # WHY: cargo-deny-action runs in its own container, which cannot install the toolchain that
+      # rust-toolchain.toml pins; the runner's rustup can.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check advisories bans licenses sources
