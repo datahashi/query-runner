@@ -1,0 +1,935 @@
+{
+  "about": "Every expression construct the extractor walks, over an allowed column (allowed) and a denied one (field deny).",
+  "cases": [
+    {
+      "case": "IS TRUE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a > 0 IS TRUE FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (a > 0) IS TRUE FROM public.t"
+    },
+    {
+      "case": "IS TRUE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ssn > 0) IS TRUE FROM public.t"
+    },
+    {
+      "case": "an array subscript over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT (ARRAY[1, 2])[a] FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ARRAY[1, 2])[a] FROM public.t"
+    },
+    {
+      "case": "an array subscript over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ARRAY[1, 2])[ssn] FROM public.t"
+    },
+    {
+      "case": "an array slice over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT (ARRAY[1, 2])[1:a] FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ARRAY[1, 2])[1:a] FROM public.t"
+    },
+    {
+      "case": "an array slice over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ARRAY[1, 2])[1:ssn] FROM public.t"
+    },
+    {
+      "case": "ARRAY[] over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT ARRAY[a] FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ARRAY[a] FROM public.t"
+    },
+    {
+      "case": "ARRAY[] over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ARRAY[ssn] FROM public.t"
+    },
+    {
+      "case": "ROW() over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT ROW(a, 1) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ROW(a, 1) FROM public.t"
+    },
+    {
+      "case": "ROW() over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ROW(ssn, 1) FROM public.t"
+    },
+    {
+      "case": "a row comparison over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT (a, 1) < (2, 3) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (a, 1) < (2, 3) FROM public.t"
+    },
+    {
+      "case": "a row comparison over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ssn, 1) < (2, 3) FROM public.t"
+    },
+    {
+      "case": "GREATEST over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT GREATEST(a, 1) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT GREATEST(a, 1) FROM public.t"
+    },
+    {
+      "case": "GREATEST over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT GREATEST(ssn, 1) FROM public.t"
+    },
+    {
+      "case": "a named argument over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT make_interval(days := a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT make_interval(days => a) FROM public.t"
+    },
+    {
+      "case": "a named argument over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT make_interval(days => ssn) FROM public.t"
+    },
+    {
+      "case": "a named window over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT sum(1) OVER w FROM public.t WINDOW w AS (PARTITION BY a)"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT sum(1) OVER w FROM public.t WINDOW w AS (PARTITION BY a)"
+    },
+    {
+      "case": "a named window over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT sum(1) OVER w FROM public.t WINDOW w AS (PARTITION BY ssn)"
+    },
+    {
+      "case": "GROUPING SETS over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT count(*) FROM public.t GROUP BY GROUPING SETS (a, ())"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FROM public.t GROUP BY GROUPING SETS ((a), ())"
+    },
+    {
+      "case": "GROUPING SETS over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FROM public.t GROUP BY GROUPING SETS ((ssn), ())"
+    },
+    {
+      "case": "ROLLUP over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT count(*) FROM public.t GROUP BY ROLLUP (a)"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FROM public.t GROUP BY ROLLUP (a)"
+    },
+    {
+      "case": "ROLLUP over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FROM public.t GROUP BY ROLLUP (ssn)"
+    },
+    {
+      "case": "GROUPING() over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT GROUPING(a) FROM public.t GROUP BY ROLLUP (a)"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT GROUPING(a) FROM public.t GROUP BY ROLLUP (a)"
+    },
+    {
+      "case": "GROUPING() over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT GROUPING(ssn) FROM public.t GROUP BY ROLLUP (ssn)"
+    },
+    {
+      "case": "XMLELEMENT over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT xmlelement(name x, a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT XMLELEMENT(NAME x, a) FROM public.t"
+    },
+    {
+      "case": "XMLELEMENT over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT XMLELEMENT(NAME x, ssn) FROM public.t"
+    },
+    {
+      "case": "XMLSERIALIZE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT xmlserialize(content a AS text) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT XMLSERIALIZE(CONTENT a AS text) FROM public.t"
+    },
+    {
+      "case": "XMLSERIALIZE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT XMLSERIALIZE(CONTENT ssn AS text) FROM public.t"
+    },
+    {
+      "case": "a field of a composite over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT (a).f FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (a).f FROM public.t"
+    },
+    {
+      "case": "a field of a composite over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT (ssn).f FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECT over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_OBJECT('k': a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_OBJECT('k' : a) FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECT over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_OBJECT('k' : ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAY over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_ARRAY(a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAY(a) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAY over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAY(ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAY of a query over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_ARRAY(SELECT a FROM public.t)"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAY(SELECT a FROM public.t)"
+    },
+    {
+      "case": "JSON_ARRAY of a query over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAY(SELECT ssn FROM public.t)"
+    },
+    {
+      "case": "IS JSON over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a IS JSON FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT a IS JSON FROM public.t"
+    },
+    {
+      "case": "IS JSON over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ssn IS JSON FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_ARRAYAGG(a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAYAGG(a) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAYAGG(ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECTAGG over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_OBJECTAGG('k': a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_OBJECTAGG('k' : a) FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECTAGG over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_OBJECTAGG('k' : ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG ORDER BY over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_ARRAYAGG(a ORDER BY a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAYAGG(a ORDER BY a) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG ORDER BY over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_ARRAYAGG(a ORDER BY ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_VALUE(a , '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(a, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(ssn, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_QUERY over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_QUERY(a , '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_QUERY(a, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_QUERY over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_QUERY(ssn, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_EXISTS over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT json_eaists(a, '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_EaISTS(a, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_EXISTS over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_EssnISTS(ssn, '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE PASSING over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_VALUE(j , '$.a ? (@ == $v)' PASSING a  AS v) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(j, '$.a ? (@ == $v)' PASSING a AS v) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE PASSING over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(j, '$.a ? (@ == $v)' PASSING ssn AS v) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE DEFAULT ON EMPTY over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_VALUE(j , '$.a' DEFAULT a ON EMPTY) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(j, '$.a' DEFAULT a ON EMPTY) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE DEFAULT ON EMPTY over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_VALUE(j, '$.a' DEFAULT ssn ON EMPTY) FROM public.t"
+    },
+    {
+      "case": "JSON() over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON(a ) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON(a) FROM public.t"
+    },
+    {
+      "case": "JSON() over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON(ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_SCALAR over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_SCALAR(a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_SCALAR(a) FROM public.t"
+    },
+    {
+      "case": "JSON_SCALAR over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_SCALAR(ssn) FROM public.t"
+    },
+    {
+      "case": "JSON_SERIALIZE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT JSON_SERIALIZE(a ) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_SERIALIZE(a) FROM public.t"
+    },
+    {
+      "case": "JSON_SERIALIZE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT JSON_SERIALIZE(ssn) FROM public.t"
+    },
+    {
+      "case": "a cast over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a::int FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT CAST(a AS int) FROM public.t"
+    },
+    {
+      "case": "a cast over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT CAST(ssn AS int) FROM public.t"
+    },
+    {
+      "case": "COLLATE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a COLLATE \"C\" FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT a COLLATE \"C\" FROM public.t"
+    },
+    {
+      "case": "COLLATE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ssn COLLATE \"C\" FROM public.t"
+    },
+    {
+      "case": "IS NULL over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a IS NULL FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT a IS NULL FROM public.t"
+    },
+    {
+      "case": "IS NULL over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT ssn IS NULL FROM public.t"
+    },
+    {
+      "case": "COALESCE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT COALESCE(a, 1) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT COALESCE(a, 1) FROM public.t"
+    },
+    {
+      "case": "COALESCE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT COALESCE(ssn, 1) FROM public.t"
+    },
+    {
+      "case": "CASE over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT CASE a WHEN 1 THEN 2 END FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT CASE a WHEN 1 THEN 2 END FROM public.t"
+    },
+    {
+      "case": "CASE over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT CASE ssn WHEN 1 THEN 2 END FROM public.t"
+    },
+    {
+      "case": "an aggregate FILTER over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT count(*) FILTER (WHERE a > 0) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FILTER (WHERE a > 0) FROM public.t"
+    },
+    {
+      "case": "an aggregate FILTER over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT count(*) FILTER (WHERE ssn > 0) FROM public.t"
+    },
+    {
+      "case": "an ordered-set aggregate over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY a) FROM public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY a) FROM public.t"
+    },
+    {
+      "case": "an ordered-set aggregate over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY ssn) FROM public.t"
+    },
+    {
+      "case": "IN a subquery over an allowed column",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a FROM public.t WHERE a IN (SELECT 1)"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT a FROM public.t WHERE a IN (SELECT 1)"
+    },
+    {
+      "case": "IN a subquery over a denied column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.t.ssn is denied",
+          "object": "public.t.ssn",
+          "rule": "public.t"
+        }
+      },
+      "policy": "constructs",
+      "sql": "SELECT a FROM public.t WHERE ssn IN (SELECT 1)"
+    }
+  ],
+  "policies": {
+    "constructs": {
+      "default": "deny",
+      "tables": {
+        "public.t": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

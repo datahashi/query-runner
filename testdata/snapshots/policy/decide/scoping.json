@@ -1,0 +1,652 @@
+{
+  "about": "Which table a name belongs to: correlated and LATERAL subqueries, aliases, functions in FROM, rule precedence.",
+  "cases": [
+    {
+      "case": "json_array_query_reads_a_denied_column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAY(SELECT internal_cost FROM public.orders)"
+    },
+    {
+      "case": "json_array_query_reads_a_denied_table",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "employees.block"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAY(SELECT salary FROM public.employees)"
+    },
+    {
+      "case": "json_array_query_reads_an_allowed_column",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAY(SELECT id FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders)"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAY(SELECT id FROM public.orders)"
+    },
+    {
+      "case": "json_arrayagg_orders_by_a_denied_column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAYAGG(id ORDER BY internal_cost) FROM public.orders"
+    },
+    {
+      "case": "json_arrayagg_filters_on_a_denied_column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAYAGG(id) FILTER (WHERE internal_cost > 0) FROM public.orders"
+    },
+    {
+      "case": "json_arrayagg_filter_reads_a_denied_table",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "employees.block"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAYAGG(id) FILTER (WHERE EXISTS (SELECT 1 FROM public.employees)) FROM public.orders"
+    },
+    {
+      "case": "json_arrayagg_filter_subquery_gets_the_row_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAYAGG(id) FILTER (WHERE EXISTS (SELECT 1 FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($2)) o2 WHERE o2.region = 'APAC')) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAYAGG(id) FILTER (WHERE EXISTS (SELECT 1 FROM public.orders o2 WHERE o2.region = 'APAC')) FROM public.orders"
+    },
+    {
+      "case": "json_arrayagg_order_subquery_gets_the_row_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAYAGG(id ORDER BY (SELECT max(o2.amount) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($2)) o2 WHERE o2.region = 'APAC')) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_ARRAYAGG(id ORDER BY (SELECT max(o2.amount) FROM public.orders o2 WHERE o2.region = 'APAC')) FROM public.orders"
+    },
+    {
+      "case": "json_objectagg_partitions_by_a_denied_column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_OBJECTAGG(id : amount) OVER (PARTITION BY internal_cost) FROM public.orders"
+    },
+    {
+      "case": "json_objectagg_filter_subquery_gets_the_row_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT JSON_OBJECTAGG(id: amount) FILTER (WHERE EXISTS (SELECT 1 FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($2)) o2 WHERE o2.region = 'APAC')) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT JSON_OBJECTAGG(id : amount) FILTER (WHERE EXISTS (SELECT 1 FROM public.orders o2 WHERE o2.region = 'APAC')) FROM public.orders"
+    },
+    {
+      "case": "collate_orders_by_a_denied_column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.orders ORDER BY internal_cost COLLATE \"C\""
+    },
+    {
+      "case": "collate_subquery_gets_the_row_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT (SELECT min(o2.region) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($2)) o2) COLLATE \"C\" FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT (SELECT min(o2.region) FROM public.orders o2) COLLATE \"C\" FROM public.orders"
+    },
+    {
+      "case": "collate_where_subquery_gets_the_row_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT id FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders WHERE region = (SELECT max(o2.region) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($2)) o2 WHERE o2.region = 'APAC') COLLATE \"C\""
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.orders WHERE region = (SELECT max(o2.region) FROM public.orders o2 WHERE o2.region = 'APAC') COLLATE \"C\""
+    },
+    {
+      "case": "gate_a_second_statement_after_a_closed_comment",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "statement is not a single SELECT or WITH"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.orders /* note */; DROP TABLE public.orders"
+    },
+    {
+      "case": "gate_a_write_after_a_closed_nested_comment",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "statement is not a single SELECT or WITH"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.orders /* a /* b */ c */ WHERE id IN (DELETE FROM public.orders RETURNING id)"
+    },
+    {
+      "case": "gate_a_closed_comment_mid_statement_is_allowed",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT id FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id /* the key */ FROM public.orders"
+    },
+    {
+      "case": "an unqualified name in a scalar subquery is checked against the outer table too",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT (SELECT internal_cost FROM public.events LIMIT 1) AS x FROM public.orders"
+    },
+    {
+      "case": "an unqualified name in EXISTS is checked against the outer table too",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT id FROM public.orders WHERE EXISTS (SELECT 1 FROM public.events WHERE internal_cost > 100)"
+    },
+    {
+      "case": "a correlated EXISTS over allowed columns is allowed",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT o.id FROM public.orders o WHERE EXISTS (SELECT 1 FROM public.customers c WHERE c.id = o.customer_id)"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT o.id FROM public.orders o WHERE EXISTS (SELECT 1 FROM public.customers c WHERE c.id = o.customer_id)"
+    },
+    {
+      "case": "a correlated reference to a denied outer column is a field deny",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT o.id FROM public.orders o WHERE EXISTS (SELECT 1 FROM public.customers c WHERE c.id = o.internal_cost)"
+    },
+    {
+      "case": "a LATERAL subquery sees the FROM items before it",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT o.id, l.name FROM public.orders o CROSS JOIN LATERAL (SELECT c.name FROM public.customers c WHERE c.id = o.customer_id) l"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT o.id, l.name FROM public.orders o CROSS JOIN LATERAL (SELECT c.name FROM public.customers c WHERE c.id = o.customer_id) l"
+    },
+    {
+      "case": "a LATERAL subquery reading a denied outer column is a field deny",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT o.id FROM public.orders o CROSS JOIN LATERAL (SELECT o.internal_cost AS v) l"
+    },
+    {
+      "case": "a bare name matching an alias is also checked as a column of the other tables",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT ssn FROM public.events ssn JOIN public.customers c ON c.id = 1"
+    },
+    {
+      "case": "an outer alias used as a whole row inside a subquery reads every column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT (SELECT row_to_json(o) FROM public.events LIMIT 1) FROM public.orders o"
+    },
+    {
+      "case": "a denylisted function in FROM is a forbidden statement",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function pg_ls_dir is not allowed",
+          "object": "pg_ls_dir"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT * FROM pg_ls_dir('.') AS f"
+    },
+    {
+      "case": "an unlisted function in FROM is a forbidden statement under an allowlist",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function generate_series is not in this key's function allowlist",
+          "object": "generate_series"
+        }
+      },
+      "policy": "functions",
+      "sql": "SELECT * FROM generate_series(1, 3) AS g"
+    },
+    {
+      "case": "a whole-table deny rule is not undone by a later allow rule on the same table",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.secret is denied",
+          "object": "public.secret",
+          "rule": "block"
+        }
+      },
+      "policy": "deny-then-allow",
+      "sql": "SELECT id FROM public.secret"
+    },
+    {
+      "case": "the most specific deny rule names a table deny",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.secret is denied",
+          "object": "public.secret",
+          "rule": "public.secret"
+        }
+      },
+      "policy": "two-denies",
+      "sql": "SELECT id FROM public.secret"
+    },
+    {
+      "case": "a star names the first denied column by name across levels",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.alpha is denied",
+          "object": "public.orders.alpha",
+          "rule": "public.*"
+        }
+      },
+      "policy": "star-levels",
+      "sql": "SELECT * FROM public.orders"
+    },
+    {
+      "case": "a column denied at two levels is named with the most specific rule",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.ssn is denied",
+          "object": "public.orders.ssn",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "same-deny",
+      "sql": "SELECT * FROM public.orders"
+    },
+    {
+      "case": "a bare name in a subquery with no FROM belongs to the outer table",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT (SELECT internal_cost) FROM public.orders"
+    },
+    {
+      "case": "an allowed bare name in a subquery with no FROM is allowed",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT (SELECT id) FROM public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT (SELECT id) FROM public.orders"
+    },
+    {
+      "case": "a bare name with no FROM anywhere is unresolved",
+      "got": {
+        "deny": {
+          "grain": "unresolved_ref",
+          "message": "unresolved or ambiguous name"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT internal_cost"
+    },
+    {
+      "case": "a schema-qualified star reads every column",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT public.orders.* FROM public.orders"
+    },
+    {
+      "case": "an aliased table is not named by its own name",
+      "got": {
+        "deny": {
+          "grain": "unresolved_ref",
+          "message": "unresolved or ambiguous name"
+        }
+      },
+      "policy": "correlated",
+      "sql": "SELECT orders.id FROM public.orders o"
+    }
+  ],
+  "policies": {
+    "analytics": {
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "deny",
+          "id": "employees.block",
+          "table": "public.employees"
+        },
+        {
+          "effect": "allow",
+          "fields": [
+            "amount",
+            "id",
+            "region",
+            "status"
+          ],
+          "id": "orders.allow",
+          "table": "public.orders",
+          "values": [
+            {
+              "field": "region",
+              "op": "in",
+              "value": [
+                "US",
+                "EU"
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "deny",
+          "fields": [
+            "internal_cost"
+          ],
+          "id": "orders.allow",
+          "table": "public.orders"
+        }
+      ]
+    },
+    "correlated": {
+      "default": "deny",
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        },
+        "public.events": {
+          "effect": "allow"
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "internal_cost"
+            ]
+          }
+        }
+      }
+    },
+    "deny-then-allow": {
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "deny",
+          "id": "block",
+          "table": "public.secret"
+        },
+        {
+          "effect": "allow",
+          "id": "open",
+          "table": "public.secret"
+        }
+      ]
+    },
+    "functions": {
+      "default": "deny",
+      "functions": {
+        "allow": [
+          "count"
+        ]
+      },
+      "tables": {
+        "public.orders": {
+          "effect": "allow"
+        }
+      }
+    },
+    "same-deny": {
+      "default": "deny",
+      "tables": {
+        "public.*": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        }
+      }
+    },
+    "star-levels": {
+      "default": "deny",
+      "tables": {
+        "public.*": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "alpha"
+            ]
+          }
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "zeta"
+            ]
+          }
+        }
+      }
+    },
+    "two-denies": {
+      "default": "deny",
+      "tables": {
+        "*.*": {
+          "effect": "allow"
+        },
+        "public.*": {
+          "effect": "deny"
+        },
+        "public.secret": {
+          "effect": "deny"
+        }
+      }
+    }
+  }
+}

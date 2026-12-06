@@ -1,0 +1,934 @@
+{
+  "about": "Decisions under the analytics policy of the spec worked example and its variants.",
+  "cases": [
+    {
+      "case": "compile_rules_form_matches_tables_form #1",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT id FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.orders"
+    },
+    {
+      "case": "compile_rules_form_matches_tables_form #2",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "orders.allow"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT internal_cost FROM public.orders"
+    },
+    {
+      "case": "compile_rules_form_matches_tables_form #3",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "employees.block"
+        }
+      },
+      "policy": "analytics",
+      "sql": "SELECT id FROM public.employees"
+    },
+    {
+      "case": "decide_allows_orders_fields_and_wraps_values",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_allows_ordinary_functions",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT date_trunc('day', created_at) AS d, COALESCE(sum(amount), 0), count(DISTINCT customer_id) FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders GROUP BY 1"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT date_trunc('day', created_at) AS d, coalesce(sum(amount), 0), count(DISTINCT customer_id) FROM public.orders GROUP BY 1"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #1",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #2",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #3",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #4",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #5",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #6",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #7",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_concurrent_calls_complete #8",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "decide_cte_does_not_treat_name_as_physical",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "WITH x AS (SELECT id, name FROM (SELECT id, name, region FROM public.customers) customers) SELECT * FROM x"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "WITH x AS (SELECT id, name FROM public.customers) SELECT * FROM x"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #1",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function query_to_xml is not allowed",
+          "object": "query_to_xml"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT query_to_xml('select * from public.employees', true, false, '')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #2",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function pg_read_file is not allowed",
+          "object": "pg_read_file"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT pg_read_file('/etc/passwd')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #3",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function pg_catalog.pg_sleep is not allowed",
+          "object": "pg_catalog.pg_sleep"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT pg_catalog.pg_sleep(10)"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #4",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function dblink_exec is not allowed",
+          "object": "dblink_exec"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT dblink_exec('x', 'y')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #5",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function set_config is not allowed",
+          "object": "set_config"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT set_config('search_path', 'x', false)"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #6",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function nextval is not allowed",
+          "object": "nextval"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id FROM public.orders WHERE amount > nextval('s')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #7",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function lo_import is not allowed",
+          "object": "lo_import"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT lo_import('/etc/passwd')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #8",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function current_setting is not allowed",
+          "object": "current_setting"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT current_setting('data_directory')"
+    },
+    {
+      "case": "decide_denies_dangerous_functions #9",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function lastval is not allowed",
+          "object": "lastval"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT lastval()"
+    },
+    {
+      "case": "decide_denies_denied_field_in_select",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT internal_cost FROM public.orders"
+    },
+    {
+      "case": "decide_denies_denied_field_in_where",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id FROM public.customers WHERE ssn = 'x'"
+    },
+    {
+      "case": "decide_denies_employees_table",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id FROM public.employees"
+    },
+    {
+      "case": "decide_denies_forbidden_statement",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "statement is not a single SELECT or WITH"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "DELETE FROM public.orders"
+    },
+    {
+      "case": "decide_denies_join_to_employees",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT o.id FROM public.orders o JOIN public.employees e ON e.id = o.customer_id"
+    },
+    {
+      "case": "decide_denies_star_that_includes_denied_field",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT * FROM public.customers"
+    },
+    {
+      "case": "decide_denies_unknown_table",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.secret is denied",
+          "object": "public.secret"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id FROM public.secret"
+    },
+    {
+      "case": "decide_denies_unparsable",
+      "got": {
+        "deny": {
+          "grain": "unresolved_ref",
+          "message": "unparsable SQL"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT SELECT FROM"
+    },
+    {
+      "case": "decide_denies_whole_row_reference #1",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT c FROM public.customers c"
+    },
+    {
+      "case": "decide_denies_whole_row_reference #2",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT row_to_json(c) FROM public.customers c"
+    },
+    {
+      "case": "decide_denies_whole_row_reference #3",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT (c).ssn FROM public.customers c"
+    },
+    {
+      "case": "decide_denies_whole_row_reference #4",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT to_jsonb(customers) FROM public.customers"
+    },
+    {
+      "case": "decide_function_allowlist_is_opt_in #1",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT date_trunc('day', created_at), sum(amount), count(*) FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders GROUP BY 1"
+        }
+      },
+      "policy": "analytics_3",
+      "sql": "SELECT date_trunc('day', created_at), sum(amount), count(*) FROM public.orders GROUP BY 1"
+    },
+    {
+      "case": "decide_function_allowlist_is_opt_in #2",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT pg_catalog.date_trunc('day', created_at) FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_3",
+      "sql": "SELECT pg_catalog.date_trunc('day', created_at) FROM public.orders"
+    },
+    {
+      "case": "decide_function_allowlist_is_opt_in #3",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function md5 is not in this key's function allowlist",
+          "object": "md5"
+        }
+      },
+      "policy": "analytics_3",
+      "sql": "SELECT md5(id::text) FROM public.orders"
+    },
+    {
+      "case": "decide_function_allowlist_is_opt_in #4",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "function pg_sleep is not allowed",
+          "object": "pg_sleep"
+        }
+      },
+      "policy": "analytics_4",
+      "sql": "SELECT pg_sleep(1)"
+    },
+    {
+      "case": "decide_modifying_cte_is_forbidden",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "statement is not a single SELECT or WITH"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "WITH x AS (INSERT INTO public.orders (id) VALUES (1) RETURNING id) SELECT * FROM x"
+    },
+    {
+      "args": [
+        42
+      ],
+      "case": "decide_preserves_caller_args_before_policy_params",
+      "got": {
+        "allow": {
+          "args": [
+            42,
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($2) AND NOT status = ANY($3)) orders WHERE id = $1"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id FROM public.orders WHERE id = $1"
+    },
+    {
+      "case": "decide_select_into_is_forbidden",
+      "got": {
+        "deny": {
+          "grain": "forbidden_statement",
+          "message": "statement is not a single SELECT or WITH"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id INTO tmp FROM public.orders"
+    },
+    {
+      "case": "decide_unqualified_uses_default_schema",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM orders"
+    },
+    {
+      "case": "decide_wrap_projects_allowed_fields",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, created_at, customer_id, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2)) orders"
+        }
+      },
+      "policy": "analytics_2",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "worked_example/two_keys_two_policies/analytics",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.orders.internal_cost is denied",
+          "object": "public.orders.internal_cost",
+          "rule": "public.orders"
+        }
+      },
+      "policy": "analytics_5",
+      "sql": "SELECT id, internal_cost FROM public.orders"
+    }
+  ],
+  "policies": {
+    "analytics": {
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "deny",
+          "id": "employees.block",
+          "table": "public.employees"
+        },
+        {
+          "effect": "allow",
+          "fields": [
+            "amount",
+            "id",
+            "region",
+            "status"
+          ],
+          "id": "orders.allow",
+          "table": "public.orders",
+          "values": [
+            {
+              "field": "region",
+              "op": "in",
+              "value": [
+                "US",
+                "EU"
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "deny",
+          "fields": [
+            "internal_cost"
+          ],
+          "id": "orders.allow",
+          "table": "public.orders"
+        }
+      ]
+    },
+    "analytics_2": {
+      "default": "deny",
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "id",
+              "name",
+              "region"
+            ],
+            "deny": [
+              "date_of_birth",
+              "ssn"
+            ]
+          }
+        },
+        "public.employees": {
+          "effect": "deny"
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "created_at",
+              "customer_id",
+              "id",
+              "region",
+              "status"
+            ],
+            "deny": [
+              "internal_cost",
+              "margin"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US",
+                  "EU"
+                ]
+              }
+            ],
+            "deny": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "deleted",
+                  "draft"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "analytics_3": {
+      "default": "deny",
+      "functions": {
+        "allow": [
+          "count",
+          "date_trunc",
+          "sum"
+        ]
+      },
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "id",
+              "name",
+              "region"
+            ],
+            "deny": [
+              "date_of_birth",
+              "ssn"
+            ]
+          }
+        },
+        "public.employees": {
+          "effect": "deny"
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "created_at",
+              "customer_id",
+              "id",
+              "region",
+              "status"
+            ],
+            "deny": [
+              "internal_cost",
+              "margin"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US",
+                  "EU"
+                ]
+              }
+            ],
+            "deny": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "deleted",
+                  "draft"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "analytics_4": {
+      "default": "deny",
+      "functions": {
+        "allow": [
+          "count",
+          "date_trunc",
+          "pg_sleep",
+          "sum"
+        ]
+      },
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "id",
+              "name",
+              "region"
+            ],
+            "deny": [
+              "date_of_birth",
+              "ssn"
+            ]
+          }
+        },
+        "public.employees": {
+          "effect": "deny"
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "created_at",
+              "customer_id",
+              "id",
+              "region",
+              "status"
+            ],
+            "deny": [
+              "internal_cost",
+              "margin"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US",
+                  "EU"
+                ]
+              }
+            ],
+            "deny": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "deleted",
+                  "draft"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "analytics_5": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "id",
+              "region"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

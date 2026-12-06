@@ -1,0 +1,552 @@
+{
+  "about": "One case per rule shape: field and value allow/deny, wildcards, lock-down.",
+  "cases": [
+    {
+      "case": "decide_empty_policy_denies_all",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.orders is denied",
+          "object": "public.orders"
+        }
+      },
+      "policy": "locked",
+      "sql": "SELECT 1 FROM public.orders"
+    },
+    {
+      "case": "decide_star_deny_is_inspect_only #1",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id FROM public.customers"
+        }
+      },
+      "policy": "w",
+      "sql": "SELECT id FROM public.customers"
+    },
+    {
+      "case": "decide_star_deny_is_inspect_only #2",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "w",
+      "sql": "SELECT ssn FROM public.customers"
+    },
+    {
+      "case": "decide_wildcard_allow_with_specific_deny #1",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id FROM public.orders"
+        }
+      },
+      "policy": "w_2",
+      "sql": "SELECT id FROM public.orders"
+    },
+    {
+      "case": "decide_wildcard_allow_with_specific_deny #2",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "w_2",
+      "sql": "SELECT id FROM public.employees"
+    },
+    {
+      "case": "decide_wildcard_allow_with_specific_deny #3",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "w_2",
+      "sql": "SELECT ssn FROM public.customers"
+    },
+    {
+      "case": "spike/select_a_from_t",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT a FROM t WHERE b = 1"
+        }
+      },
+      "policy": "spike",
+      "sql": "SELECT a FROM t WHERE b = 1"
+    },
+    {
+      "case": "worked_example/allow_and_deny_values/orders",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ],
+            [
+              "deleted"
+            ],
+            0
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1) AND NOT status = ANY($2) AND amount <> $3) orders"
+        }
+      },
+      "policy": "we_allow_and_deny_values",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "worked_example/allow_deny_fields/allowed",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id, name FROM (SELECT id, name, region FROM public.customers) customers"
+        }
+      },
+      "policy": "we_allow_deny_fields",
+      "sql": "SELECT id, name FROM public.customers"
+    },
+    {
+      "case": "worked_example/allow_deny_fields/select_ssn",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "we_allow_deny_fields",
+      "sql": "SELECT ssn FROM public.customers"
+    },
+    {
+      "case": "worked_example/allow_deny_fields/select_star",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.date_of_birth is denied",
+          "object": "public.customers.date_of_birth",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "we_allow_deny_fields",
+      "sql": "SELECT * FROM public.customers"
+    },
+    {
+      "case": "worked_example/allow_deny_fields/where_ssn",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "we_allow_deny_fields",
+      "sql": "SELECT id FROM public.customers WHERE ssn = '…'"
+    },
+    {
+      "case": "worked_example/allow_table_deny_another/employees",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "we_allow_deny_table",
+      "sql": "SELECT id FROM public.employees"
+    },
+    {
+      "case": "worked_example/allow_table_deny_another/join_employees",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "we_allow_deny_table",
+      "sql": "SELECT o.id FROM public.orders o JOIN public.employees e ON e.id = o.rep_id"
+    },
+    {
+      "case": "worked_example/allow_table_deny_another/orders",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id, amount FROM public.orders"
+        }
+      },
+      "policy": "we_allow_deny_table",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "worked_example/allow_values/apac_filter",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT region, sum(amount) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders WHERE region = 'APAC' GROUP BY 1"
+        }
+      },
+      "policy": "we_allow_values",
+      "sql": "SELECT region, SUM(amount) FROM public.orders WHERE region = 'APAC' GROUP BY 1"
+    },
+    {
+      "case": "worked_example/allow_values/group_by",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US",
+              "EU"
+            ]
+          ],
+          "sql": "SELECT region, sum(amount) FROM (SELECT amount, id, region, status FROM public.orders WHERE region = ANY($1)) orders GROUP BY 1"
+        }
+      },
+      "policy": "we_allow_values",
+      "sql": "SELECT region, SUM(amount) FROM public.orders GROUP BY 1"
+    },
+    {
+      "case": "worked_example/default_deny_empty/orders",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.orders is denied",
+          "object": "public.orders"
+        }
+      },
+      "policy": "locked",
+      "sql": "SELECT id FROM public.orders"
+    },
+    {
+      "case": "worked_example/deny_values/orders",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "deleted",
+              "draft"
+            ]
+          ],
+          "sql": "SELECT id, amount FROM (SELECT amount, id, region, status FROM public.orders WHERE NOT status = ANY($1)) orders"
+        }
+      },
+      "policy": "we_deny_values",
+      "sql": "SELECT id, amount FROM public.orders"
+    },
+    {
+      "case": "worked_example/two_keys_two_policies/finance",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id, internal_cost FROM (SELECT amount, id, internal_cost, region FROM public.orders) orders"
+        }
+      },
+      "policy": "finance",
+      "sql": "SELECT id, internal_cost FROM public.orders"
+    },
+    {
+      "case": "worked_example/wildcard_specific_deny/customers_name",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT name FROM public.customers"
+        }
+      },
+      "policy": "we_wildcard_specific_deny",
+      "sql": "SELECT name FROM public.customers"
+    },
+    {
+      "case": "worked_example/wildcard_specific_deny/customers_ssn",
+      "got": {
+        "deny": {
+          "grain": "field",
+          "message": "field public.customers.ssn is denied",
+          "object": "public.customers.ssn",
+          "rule": "public.customers"
+        }
+      },
+      "policy": "we_wildcard_specific_deny",
+      "sql": "SELECT ssn FROM public.customers"
+    },
+    {
+      "case": "worked_example/wildcard_specific_deny/employees",
+      "got": {
+        "deny": {
+          "grain": "table",
+          "message": "table public.employees is denied",
+          "object": "public.employees",
+          "rule": "public.employees"
+        }
+      },
+      "policy": "we_wildcard_specific_deny",
+      "sql": "SELECT id FROM public.employees"
+    },
+    {
+      "case": "worked_example/wildcard_specific_deny/orders",
+      "got": {
+        "allow": {
+          "args": [],
+          "sql": "SELECT id FROM public.orders"
+        }
+      },
+      "policy": "we_wildcard_specific_deny",
+      "sql": "SELECT id FROM public.orders"
+    }
+  ],
+  "policies": {
+    "finance": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "id",
+              "internal_cost",
+              "region"
+            ]
+          }
+        }
+      }
+    },
+    "locked": {
+      "default": "deny"
+    },
+    "spike": {
+      "default": "deny",
+      "tables": {
+        "public.t": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "w": {
+      "default": "deny",
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        }
+      }
+    },
+    "w_2": {
+      "default": "deny",
+      "tables": {
+        "public.*": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ]
+          }
+        },
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        },
+        "public.employees": {
+          "effect": "deny"
+        }
+      }
+    },
+    "we_allow_and_deny_values": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "id",
+              "region",
+              "status"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US",
+                  "EU"
+                ]
+              }
+            ],
+            "deny": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "deleted"
+                ]
+              },
+              {
+                "field": "amount",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    "we_allow_deny_fields": {
+      "default": "deny",
+      "tables": {
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "id",
+              "name",
+              "region"
+            ],
+            "deny": [
+              "date_of_birth",
+              "ssn"
+            ]
+          }
+        }
+      }
+    },
+    "we_allow_deny_table": {
+      "default": "deny",
+      "tables": {
+        "public.employees": {
+          "effect": "deny"
+        },
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "we_allow_values": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "id",
+              "region",
+              "status"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US",
+                  "EU"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "we_deny_values": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "amount",
+              "id",
+              "region",
+              "status"
+            ]
+          },
+          "values": {
+            "deny": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "deleted",
+                  "draft"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "we_wildcard_specific_deny": {
+      "default": "deny",
+      "tables": {
+        "public.*": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ]
+          }
+        },
+        "public.customers": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        },
+        "public.employees": {
+          "effect": "deny"
+        }
+      }
+    }
+  }
+}

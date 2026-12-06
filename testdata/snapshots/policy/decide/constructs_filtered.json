@@ -1,0 +1,627 @@
+{
+  "about": "Every expression construct with a subquery over a table with a row filter inside: the subquery table is wrapped too.",
+  "cases": [
+    {
+      "case": "IS TRUE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) > 0 IS TRUE FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT ((SELECT max(region) FROM public.orders) > 0) IS TRUE FROM public.t"
+    },
+    {
+      "case": "an array subscript over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (ARRAY[1, 2])[(SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)] FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT (ARRAY[1, 2])[(SELECT max(region) FROM public.orders)] FROM public.t"
+    },
+    {
+      "case": "an array slice over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (ARRAY[1, 2])[1:(SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)] FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT (ARRAY[1, 2])[1:(SELECT max(region) FROM public.orders)] FROM public.t"
+    },
+    {
+      "case": "ARRAY[] over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT ARRAY[(SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)] FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT ARRAY[(SELECT max(region) FROM public.orders)] FROM public.t"
+    },
+    {
+      "case": "ROW() over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT ROW((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders), 1) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT ROW((SELECT max(region) FROM public.orders), 1) FROM public.t"
+    },
+    {
+      "case": "a row comparison over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT ((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders), 1) < (2, 3) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT ((SELECT max(region) FROM public.orders), 1) < (2, 3) FROM public.t"
+    },
+    {
+      "case": "GREATEST over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT GREATEST((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders), 1) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT GREATEST((SELECT max(region) FROM public.orders), 1) FROM public.t"
+    },
+    {
+      "case": "a named argument over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT make_interval(days := (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT make_interval(days => (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "a named window over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT sum(1) OVER w FROM public.t WINDOW w AS (PARTITION BY (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders))"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT sum(1) OVER w FROM public.t WINDOW w AS (PARTITION BY (SELECT max(region) FROM public.orders))"
+    },
+    {
+      "case": "GROUPING SETS over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT count(*) FROM public.t GROUP BY GROUPING SETS ((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders), ())"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT count(*) FROM public.t GROUP BY GROUPING SETS (((SELECT max(region) FROM public.orders)), ())"
+    },
+    {
+      "case": "ROLLUP over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT count(*) FROM public.t GROUP BY ROLLUP ((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders))"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT count(*) FROM public.t GROUP BY ROLLUP ((SELECT max(region) FROM public.orders))"
+    },
+    {
+      "case": "XMLELEMENT over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT xmlelement(name x, (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT XMLELEMENT(NAME x, (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "XMLSERIALIZE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT xmlserialize(content (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) AS text) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT XMLSERIALIZE(CONTENT (SELECT max(region) FROM public.orders) AS text) FROM public.t"
+    },
+    {
+      "case": "a field of a composite over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders).f FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT ((SELECT max(region) FROM public.orders)).f FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECT over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_OBJECT('k': (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_OBJECT('k' : (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAY over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAY((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_ARRAY((SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAY of a query over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAY(SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) FROM public.t)"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_ARRAY(SELECT (SELECT max(region) FROM public.orders) FROM public.t)"
+    },
+    {
+      "case": "IS JSON over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) IS JSON FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT (SELECT max(region) FROM public.orders) IS JSON FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAYAGG((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_ARRAYAGG((SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_OBJECTAGG over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_OBJECTAGG('k': (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_OBJECTAGG('k' : (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_ARRAYAGG ORDER BY over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_ARRAYAGG(a ORDER BY (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_ARRAYAGG(a ORDER BY (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_VALUE((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) , '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_VALUE((SELECT max(region) FROM public.orders), '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_QUERY over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_QUERY((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) , '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_QUERY((SELECT max(region) FROM public.orders), '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_EXISTS over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_EXISTS((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) , '$.a') FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_EXISTS((SELECT max(region) FROM public.orders), '$.a') FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE PASSING over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_VALUE(j , '$.a ? (@ == $v)' PASSING (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)  AS v) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_VALUE(j, '$.a ? (@ == $v)' PASSING (SELECT max(region) FROM public.orders) AS v) FROM public.t"
+    },
+    {
+      "case": "JSON_VALUE DEFAULT ON EMPTY over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_VALUE(j , '$.a' DEFAULT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) ON EMPTY) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_VALUE(j, '$.a' DEFAULT (SELECT max(region) FROM public.orders) ON EMPTY) FROM public.t"
+    },
+    {
+      "case": "JSON() over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) ) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON((SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_SCALAR over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_SCALAR((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_SCALAR((SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "JSON_SERIALIZE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT JSON_SERIALIZE((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) ) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT JSON_SERIALIZE((SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "a cast over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)::int FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT CAST((SELECT max(region) FROM public.orders) AS int) FROM public.t"
+    },
+    {
+      "case": "COLLATE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) COLLATE \"C\" FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT (SELECT max(region) FROM public.orders) COLLATE \"C\" FROM public.t"
+    },
+    {
+      "case": "IS NULL over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) IS NULL FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT (SELECT max(region) FROM public.orders) IS NULL FROM public.t"
+    },
+    {
+      "case": "COALESCE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT COALESCE((SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders), 1) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT COALESCE((SELECT max(region) FROM public.orders), 1) FROM public.t"
+    },
+    {
+      "case": "CASE over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT CASE (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) WHEN 1 THEN 2 END FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT CASE (SELECT max(region) FROM public.orders) WHEN 1 THEN 2 END FROM public.t"
+    },
+    {
+      "case": "an aggregate FILTER over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT count(*) FILTER (WHERE (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) > 0) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT count(*) FILTER (WHERE (SELECT max(region) FROM public.orders) > 0) FROM public.t"
+    },
+    {
+      "case": "an ordered-set aggregate over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "IN a subquery over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT a FROM public.t WHERE (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) IN (SELECT 1)"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT a FROM public.t WHERE (SELECT max(region) FROM public.orders) IN (SELECT 1)"
+    },
+    {
+      "case": "a window PARTITION BY over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT sum(1) OVER (PARTITION BY (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders)) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT sum(1) OVER (PARTITION BY (SELECT max(region) FROM public.orders)) FROM public.t"
+    },
+    {
+      "case": "a window frame offset over a subquery of a filtered table",
+      "got": {
+        "allow": {
+          "args": [
+            [
+              "US"
+            ]
+          ],
+          "sql": "SELECT sum(1) OVER (ORDER BY a ROWS BETWEEN (SELECT max(region) FROM (SELECT * FROM public.orders WHERE region = ANY($1)) orders) PRECEDING AND CURRENT ROW) FROM public.t"
+        }
+      },
+      "policy": "constructs-filtered",
+      "sql": "SELECT sum(1) OVER (ORDER BY a ROWS BETWEEN (SELECT max(region) FROM public.orders) PRECEDING AND CURRENT ROW) FROM public.t"
+    }
+  ],
+  "policies": {
+    "constructs-filtered": {
+      "default": "deny",
+      "tables": {
+        "public.orders": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ]
+          },
+          "values": {
+            "allow": [
+              {
+                "field": "region",
+                "op": "in",
+                "value": [
+                  "US"
+                ]
+              }
+            ]
+          }
+        },
+        "public.t": {
+          "effect": "allow",
+          "fields": {
+            "allow": [
+              "*"
+            ],
+            "deny": [
+              "ssn"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

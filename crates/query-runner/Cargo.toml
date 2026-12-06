@@ -1,0 +1,33 @@
+[package]
+name = "query-runner"
+version = "0.9.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[lib]
+name = "query_runner"
+path = "src/lib.rs"
+
+[dependencies]
+# WHY: Hosted sync loads AWS configuration, assumes roles through STS,
+# reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
+# WHY: the operator commands (check, source, key, policy, init, status).
+parking_lot = { workspace = true }
+# WHY: MD5 digest comparison against single-part S3 ETags to skip unchanged DuckDB files.
+pg_query = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+
+[dev-dependencies]
+snapshots = { workspace = true }
+
+# Every file in tests/ is a module of this one binary; see tests/all.rs.
+[[test]]
+name = "all"
+path = "tests/all.rs"
+
+[lints]
+workspace = true
