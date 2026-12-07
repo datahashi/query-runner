@@ -8,9 +8,11 @@
 // WHY: test helpers may unwrap; a failed unwrap is the assertion.
 #![allow(clippy::unwrap_used)]
 
+mod audit;
 mod dependency_allowlist;
 mod house_style;
 mod layers;
+mod log;
 mod log_convention;
 mod pg_query_spike;
 mod policy;
