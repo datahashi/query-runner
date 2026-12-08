@@ -15,14 +15,23 @@ path = "src/lib.rs"
 # reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
 # WHY: the operator commands (check, source, key, policy, init, status).
 parking_lot = { workspace = true }
+http = { workspace = true }
+hyper = { workspace = true }
+hyper-rustls = { workspace = true }
+hyper-util = { workspace = true }
 # WHY: MD5 digest comparison against single-part S3 ETags to skip unchanged DuckDB files.
 pg_query = { workspace = true }
+rustls = { workspace = true }
+rustls-native-certs = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "net", "process", "signal", "time", "rt", "rt-multi-thread", "macros", "sync"] }
 
+tower-service = { workspace = true }
 
 [dev-dependencies]
 snapshots = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }
 
 # Every file in tests/ is a module of this one binary; see tests/all.rs.
 [[test]]

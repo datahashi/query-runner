@@ -10,6 +10,7 @@
 
 mod audit;
 mod dependency_allowlist;
+mod egress;
 mod house_style;
 mod layers;
 mod log;

@@ -1,9 +1,11 @@
 //! Warehouse query runner: access policy, execution, schema introspection, audit, and HTTP API.
 
 pub mod audit;
+pub mod egress;
 pub mod log;
 pub mod policy;
 mod timestamp;
+mod tls;
 
 /// What an async method of a `dyn` port returns.
 pub type BoxFuture<'a, T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send + 'a>>;
