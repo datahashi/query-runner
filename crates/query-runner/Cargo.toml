@@ -14,6 +14,7 @@ path = "src/lib.rs"
 # WHY: Hosted sync loads AWS configuration, assumes roles through STS,
 # reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
 # WHY: the operator commands (check, source, key, policy, init, status).
+hex = { workspace = true }
 parking_lot = { workspace = true }
 http = { workspace = true }
 hyper = { workspace = true }
@@ -25,6 +26,9 @@ rustls = { workspace = true }
 rustls-native-certs = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+sha2 = { workspace = true }
+subtle = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "net", "process", "signal", "time", "rt", "rt-multi-thread", "macros", "sync"] }
 
 tower-service = { workspace = true }

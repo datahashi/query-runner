@@ -1,0 +1,232 @@
+# Query Runner — full reference config.
+#
+# Every setting the runner reads is here. Copy this file, delete what you do
+# not need. Start smaller with config.example.yaml.
+#
+# Legend (on each setting):
+#   REQUIRED  the runner refuses to start without it
+#   OPTIONAL  has a default; the default is shown
+#   RELOAD    applied by SIGHUP or POST /admin/v1/reload
+#   RESTART   read once at boot; change it, then restart the process
+#
+# Minimum working file: `warehouses`, `keys`, `policies`. Everything else is optional.
+# Full explanation of each setting: docs/config/features/config-reference/design.md
+
+# ---------------------------------------------------------------------------
+# Network
+# ---------------------------------------------------------------------------
+
+# OPTIONAL, RESTART. Default ":8443".
+# Public listener: /v1/sql, /v1/schema, /v1/ping, /healthz, /v1/readyz.
+# The env var QUERY_RUNNER_LISTEN, when set, replaces this value.
+listen: ":8443"
+
+# OPTIONAL, RESTART. Default "127.0.0.1:9090".
+# Admin listener: pause, resume, status, logs, reload. Keep it on loopback or a
+# private network. Without admin_token_sha256 it has no token check, and the
+# runner refuses any address that is not loopback.
+admin_listen: "127.0.0.1:9090"
+
+# OPTIONAL, RESTART. Default: unset (admin calls need no token).
+# SHA-256 hex of a bearer token. Every admin request must send
+# Authorization: Bearer <token>. A reload does not change this value.
+# admin_token_sha256: "REPLACE_WITH_SHA256_HEX_OF_THE_ADMIN_TOKEN"
+
+# OPTIONAL, RESTART. Default: off (plain HTTP).
+# If you set tls, both cert and key are required. Skip it if a reverse proxy
+# or load balancer already terminates TLS.
+# tls:
+#   cert: /etc/query-runner/tls.crt
+#   key: /etc/query-runner/tls.key
+
+# OPTIONAL, RELOAD. Default: empty (any source IP may call the public listener).
+# When set, a caller outside every range is refused, on top of the key check.
+# allow_cidrs:
+#   - 203.0.113.0/24
+#   - 10.0.0.0/8
+
+# ---------------------------------------------------------------------------
+# Ops — kill switch and caps. These do not grant access.
+# ---------------------------------------------------------------------------
+
+# OPTIONAL as a whole, RELOAD. Every field below has the default shown.
+policy:
+  # false = paused. The process stays up, but requests get 503 runner_paused.
+  # Env QUERY_RUNNER_ENABLED (true/false), when set, overrides this value.
+  enabled: true
+  # Go duration. Cancels a single statement after this long.
+  statement_timeout: 60s
+  # Statements in flight at once, across all keys. Must be >= 1.
+  concurrency: 8
+  # Rows returned by one normal request. Must be >= 1.
+  max_rows: 100000
+  # Request body cap in bytes. Must be >= 1. Default 1 MiB.
+  max_request_bytes: 1048576
+  # A `stream: true` request (rollup builds) has its own caps.
+  max_stream_rows: 10000000
+  stream_timeout: 10m
+
+# ---------------------------------------------------------------------------
+# Warehouses — what this runner can open.   REQUIRED (at least one), RELOAD
+# ---------------------------------------------------------------------------
+# The map key is the warehouse name. It must match the Source / Connection name
+# on the engine side. You may also put one warehouse per file in
+# `warehouses/<name>.yaml` (the file body is the fields below, with no name).
+
+warehouses:
+  warehouse_main:
+    # REQUIRED.
+    # postgresql | mysql | clickhouse | redshift | sqlserver | databricks | snowflake | bigquery | duckdb
+    # Only postgresql gets table/field/value access policy. For the other engines,
+    # the key's policy must set `allow_unpoliced_backends: true`.
+    engine: postgresql
+
+    # REQUIRED: exactly one of dsn_env or dsn.
+    # dsn_env names an environment variable that holds the connection string.
+    # Preferred: the password stays out of the file. The runner refuses to start
+    # if the variable is empty. The DSN is never sent to the engine, never
+    # logged, never put in an error.
+    dsn_env: QUERY_RUNNER_WAREHOUSE_DSN
+    # dsn: "postgres://user:pass@localhost:5432/app?sslmode=require"   # inline, worse
+
+    # OPTIONAL. Default [public], or [main] for duckdb. Schemas that /v1/schema introspects.
+    schemas: [public]
+
+  # A second warehouse on another engine.
+  # warehouse_events:
+  #   engine: mysql
+  #   dsn_env: QUERY_RUNNER_EVENTS_DSN   # user:pass@tcp(host:3306)/db
+  #   schemas: [app]
+
+  # Egress rule, for a runner that serves tenants you do not trust with your network.
+  # warehouse_saas:
+  #   egress: public_only   # OPTIONAL. any (default) or public_only: refuse non-public addresses at dial time
+
+  # DuckDB file backend: serves CSV and Parquet files in a directory as SQL tables.
+  # warehouse_files:
+  #   engine: duckdb
+  #   dsn: /var/lib/query-runner/files/tenant--connection  # absolute, or relative to QUERY_RUNNER_FILES_ROOT
+  #   memory_limit: 512MB                                  # OPTIONAL. DuckDB memory limit (default 512MB)
+  #   threads: 2                                           # OPTIONAL. DuckDB thread count (default 2)
+
+# ---------------------------------------------------------------------------
+# Keys — who may call this runner.   REQUIRED (at least one), RELOAD
+# ---------------------------------------------------------------------------
+# The engine sends a key as `Authorization: Bearer <key>`. The runner stores
+# only the SHA-256 hash. Make a key:   openssl rand -hex 32
+# Hash it:   printf '%s' "<key>" | sha256sum
+# You may also put one key per file in `keys/<id>.yaml`. The filename is the id.
+
+keys:
+  - id: prod                       # REQUIRED. Unique.
+    sha256: "REPLACE_WITH_SHA256_HEX_OF_THE_KEY"   # REQUIRED. 64 hex characters.
+    policy: analytics              # REQUIRED. Must name a policy below.
+    # OPTIONAL. Default: every warehouse in this process.
+    # Restricts the key to the named warehouses. Any other name answers
+    # 404 unknown_source, the same as a name that does not exist.
+    # sources: [warehouse_main]
+
+  # Rotation: add `prod-next`, point the Connection at it, then delete `prod`.
+  # - id: finance
+  #   sha256: "…"
+  #   policy: finance
+
+# ---------------------------------------------------------------------------
+# Policies — what a key may read.   REQUIRED (every key names one), RELOAD
+# ---------------------------------------------------------------------------
+# Default is deny. Deny wins. Full language: docs/policy/features/access-policy/design.md
+# You may also put one policy per file in `policies/<name>.yaml`.
+# In one policy, use `tables:` OR `rules:`, never both.
+
+policies:
+  analytics:
+    default: deny                  # REQUIRED. Only "deny" is accepted.
+
+    # OPTIONAL. Default false.
+    # Needed when a key with this policy reads a non-postgresql warehouse.
+    # It grants full read access to everything the runner's DB credential
+    # can see there. No table/field/value rule runs for that warehouse.
+    # allow_unpoliced_backends: true
+
+    # OPTIONAL. Default: no allowlist. The built-in function denylist still applies.
+    # When set, a call whose name is not listed is denied (forbidden_statement).
+    # Match bare or schema-qualified names in lower case. List aggregates too.
+    # functions:
+    #   allow: [sum, count, date_trunc]
+
+    tables:
+      public.orders:               # schema.table. Wildcards: schema.*  and  *.*
+        effect: allow              # allow | deny. `deny` blocks the whole table.
+        fields:
+          allow: [id, customer_id, amount, region, status, created_at]   # or ["*"]
+          deny:  [internal_cost, margin]
+        # OPTIONAL. Row filters. The runner rewrites the table into a subquery.
+        # Every `field` here must also be in `fields.allow`.
+        values:
+          allow:                   # all entries apply (AND)
+            - { field: region, op: in, value: [US, EU] }
+          deny:                    # a row matching any entry is hidden
+            - { field: status, op: in, value: [deleted, draft] }
+        # op: eq | ne | in | not_in | is_null | is_not_null
+        # in / not_in need a non-empty list; is_null / is_not_null take no value.
+
+      public.customers:
+        effect: allow
+        fields:
+          allow: [id, name, region]
+          deny:  [ssn, date_of_birth, email]
+
+      public.employees:
+        effect: deny
+
+  # Same policy, written as a flat rule list (use instead of `tables:`).
+  # finance:
+  #   default: deny
+  #   rules:
+  #     - id: orders.allow
+  #       effect: allow
+  #       table: public.orders
+  #       fields: [id, amount, region, internal_cost]
+  #     - id: orders.no-deleted
+  #       effect: deny
+  #       table: public.orders
+  #       values:
+  #         - { field: status, op: in, value: [deleted] }
+
+  # A policy for a non-postgresql warehouse.
+  # mysql_readonly:
+  #   default: deny
+  #   allow_unpoliced_backends: true
+
+# ---------------------------------------------------------------------------
+# Audit log — one JSON line per request.   OPTIONAL
+# ---------------------------------------------------------------------------
+# Never contains result cells, bound values, or the DSN.
+log:
+  # OPTIONAL, RESTART. Default: empty. Empty or "-" means no file log.
+  # "{instance}" becomes env QUERY_RUNNER_ID, or the hostname if that is unset,
+  # so N processes on shared storage write separate files.
+  # SIGHUP reopens this same path (logrotate). A new path needs a restart.
+  path: /var/log/query-runner/queries.jsonl
+  # OPTIONAL, RELOAD. Default true. false drops the statement text from each line.
+  include_sql: true
+
+# ---------------------------------------------------------------------------
+# Environment variables (not YAML keys)
+# ---------------------------------------------------------------------------
+# QUERY_RUNNER_CONFIG             path to this file or its directory (same as -config)
+# QUERY_RUNNER_LISTEN             replaces `listen`
+# QUERY_RUNNER_ENABLED            true|false, replaces `policy.enabled`
+# QUERY_RUNNER_STATE_DIR          folder where an admin pause is kept across restarts
+# QUERY_RUNNER_ID                 fills {instance} in log.path
+# <your dsn_env names>            DSN strings, e.g. QUERY_RUNNER_WAREHOUSE_DSN
+# HOSTED_RUNNER_AWS_SECRET_ID     turns on hosted-sync; see docs/config/features/config-reference/design.md
+# HOSTED_RUNNER_SYNC_INTERVAL     hosted-sync period (default 30s)
+# QUERY_RUNNER_FILES_ROOT         root directory for duckdb relative DSNs
+# QUERY_RUNNER_FILES_BUCKET       S3-compatible bucket for syncing duckdb file sources
+# QUERY_RUNNER_FILES_SYNC_INTERVAL sync interval for file sources (default 30s)
+# QUERY_RUNNER_ALLOW_PRIVATE_EGRESS  Go true (1/t/T/true/TRUE) lifts egress: public_only
+# AWS_REGION                      required when hosted sync or file sync builds an AWS client
+# AWS_ROLE_ARN                    IAM role for hosted sync and file sync
+# AWS_ENDPOINT_URL_S3             optional S3-compatible endpoint (falls back to AWS_ENDPOINT_URL)
+# AWS_WEB_IDENTITY_TOKEN_FILE     token file from your platform, exchanged for AWS_ROLE_ARN

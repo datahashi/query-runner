@@ -1,0 +1,1646 @@
+{
+  "cases": [
+    {
+      "case": "duck_db_config",
+      "env": {
+        "QUERY_RUNNER_FILES_ROOT": "<tmp>/files_root"
+      },
+      "files": {
+        "config.yaml": "\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\npolicies:\n  analytics:\n    default: deny\nwarehouses:\n  files_source:\n    engine: duckdb\n    dsn: tenant1--conn1\n    memory_limit: 256MB\n    threads: 4\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "files_source": {
+              "dsn": "<tmp>/files_root/tenant1--conn1",
+              "egress": "any",
+              "engine": "duckdb",
+              "memory_limit": "256MB",
+              "name": "files_source",
+              "schemas": [
+                "main"
+              ],
+              "threads": 4
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "full_example_loads",
+      "env": {
+        "QUERY_RUNNER_WAREHOUSE_DSN": "postgres://u:p@h/db"
+      },
+      "files": {
+        "config.yaml": "# Query Runner — full reference config.\n#\n# Every setting the runner reads is here. Copy this file, delete what you do\n# not need. Start smaller with config.example.yaml.\n#\n# Legend (on each setting):\n#   REQUIRED  the runner refuses to start without it\n#   OPTIONAL  has a default; the default is shown\n#   RELOAD    applied by SIGHUP or POST /admin/v1/reload\n#   RESTART   read once at boot; change it, then restart the process\n#\n# Minimum working file: `warehouses`, `keys`, `policies`. Everything else is optional.\n# Full explanation of each setting: docs/config/features/config-reference/design.md\n\n# ---------------------------------------------------------------------------\n# Network\n# ---------------------------------------------------------------------------\n\n# OPTIONAL, RESTART. Default \":8443\".\n# Public listener: /v1/sql, /v1/schema, /v1/ping, /healthz, /v1/readyz.\n# The env var QUERY_RUNNER_LISTEN, when set, replaces this value.\nlisten: \":8443\"\n\n# OPTIONAL, RESTART. Default \"127.0.0.1:9090\".\n# Admin listener: pause, resume, status, logs, reload. Keep it on loopback or a\n# private network. Without admin_token_sha256 it has no token check.\nadmin_listen: \"127.0.0.1:9090\"\n\n# OPTIONAL, RESTART. Default: unset (admin calls need no token).\n# SHA-256 hex of a bearer token. Every admin request must send\n# Authorization: Bearer <token>. A reload does not change this value.\n# admin_token_sha256: \"REPLACE_WITH_SHA256_HEX_OF_THE_ADMIN_TOKEN\"\n\n# OPTIONAL, RESTART. Default: off (plain HTTP).\n# If you set tls, both cert and key are required. Skip it if a reverse proxy\n# or load balancer already terminates TLS.\n# tls:\n#   cert: /etc/query-runner/tls.crt\n#   key: /etc/query-runner/tls.key\n\n# OPTIONAL, RELOAD. Default: empty (any source IP may call the public listener).\n# When set, a caller outside every range is refused, on top of the key check.\n# allow_cidrs:\n#   - 203.0.113.0/24\n#   - 10.0.0.0/8\n\n# ---------------------------------------------------------------------------\n# Ops — kill switch and caps. These do not grant access.\n# ---------------------------------------------------------------------------\n\n# OPTIONAL as a whole, RELOAD. Every field below has the default shown.\npolicy:\n  # false = paused. The process stays up, but requests get 503 runner_paused.\n  # Env QUERY_RUNNER_ENABLED (true/false), when set, overrides this value.\n  enabled: true\n  # Go duration. Cancels a single statement after this long.\n  statement_timeout: 60s\n  # Statements in flight at once, across all keys. Must be >= 1.\n  concurrency: 8\n  # Rows returned by one normal request. Must be >= 1.\n  max_rows: 100000\n  # Request body cap in bytes. Must be >= 1. Default 1 MiB.\n  max_request_bytes: 1048576\n  # A `stream: true` request (rollup builds) has its own caps.\n  max_stream_rows: 10000000\n  stream_timeout: 10m\n\n# ---------------------------------------------------------------------------\n# Warehouses — what this runner can open.   REQUIRED (at least one), RELOAD\n# ---------------------------------------------------------------------------\n# The map key is the warehouse name. It must match the Source / Connection name\n# on the engine side. You may also put one warehouse per file in\n# `warehouses/<name>.yaml` (the file body is the fields below, with no name).\n\nwarehouses:\n  warehouse_main:\n    # REQUIRED.\n    # postgresql | mysql | clickhouse | redshift | sqlserver | databricks | snowflake | bigquery | duckdb\n    # Only postgresql gets table/field/value access policy. For the other engines,\n    # the key's policy must set `allow_unpoliced_backends: true`.\n    engine: postgresql\n\n    # REQUIRED: exactly one of dsn_env or dsn.\n    # dsn_env names an environment variable that holds the connection string.\n    # Preferred: the password stays out of the file. The runner refuses to start\n    # if the variable is empty. The DSN is never sent to the engine, never\n    # logged, never put in an error.\n    dsn_env: QUERY_RUNNER_WAREHOUSE_DSN\n    # dsn: \"postgres://user:pass@localhost:5432/app?sslmode=require\"   # inline, worse\n\n    # OPTIONAL. Default [public], or [main] for duckdb. Schemas that /v1/schema introspects.\n    schemas: [public]\n\n  # A second warehouse on another engine.\n  # warehouse_events:\n  #   engine: mysql\n  #   dsn_env: QUERY_RUNNER_EVENTS_DSN   # user:pass@tcp(host:3306)/db\n  #   schemas: [app]\n\n  # Egress rule, for a runner that serves tenants you do not trust with your network.\n  # warehouse_saas:\n  #   egress: public_only   # OPTIONAL. any (default) or public_only: refuse non-public addresses at dial time\n\n  # DuckDB file backend: serves CSV and Parquet files in a directory as SQL tables.\n  # warehouse_files:\n  #   engine: duckdb\n  #   dsn: /var/lib/query-runner/files/tenant--connection  # absolute, or relative to QUERY_RUNNER_FILES_ROOT\n  #   memory_limit: 512MB                                  # OPTIONAL. DuckDB memory limit (default 512MB)\n  #   threads: 2                                           # OPTIONAL. DuckDB thread count (default 2)\n\n# ---------------------------------------------------------------------------\n# Keys — who may call this runner.   REQUIRED (at least one), RELOAD\n# ---------------------------------------------------------------------------\n# The engine sends a key as `Authorization: Bearer <key>`. The runner stores\n# only the SHA-256 hash. Make a key:   openssl rand -hex 32\n# Hash it:   printf '%s' \"<key>\" | sha256sum\n# You may also put one key per file in `keys/<id>.yaml`. The filename is the id.\n\nkeys:\n  - id: prod                       # REQUIRED. Unique.\n    sha256: \"0000000000000000000000000000000000000000000000000000000000000000\"   # REQUIRED. 64 hex characters.\n    policy: analytics              # REQUIRED. Must name a policy below.\n    # OPTIONAL. Default: every warehouse in this process.\n    # Restricts the key to the named warehouses. Any other name answers\n    # 404 unknown_source, the same as a name that does not exist.\n    # sources: [warehouse_main]\n\n  # Rotation: add `prod-next`, point the Connection at it, then delete `prod`.\n  # - id: finance\n  #   sha256: \"…\"\n  #   policy: finance\n\n# ---------------------------------------------------------------------------\n# Policies — what a key may read.   REQUIRED (every key names one), RELOAD\n# ---------------------------------------------------------------------------\n# Default is deny. Deny wins. Full language: docs/policy/features/access-policy/design.md\n# You may also put one policy per file in `policies/<name>.yaml`.\n# In one policy, use `tables:` OR `rules:`, never both.\n\npolicies:\n  analytics:\n    default: deny                  # REQUIRED. Only \"deny\" is accepted.\n\n    # OPTIONAL. Default false.\n    # Needed when a key with this policy reads a non-postgresql warehouse.\n    # It grants full read access to everything the runner's DB credential\n    # can see there. No table/field/value rule runs for that warehouse.\n    # allow_unpoliced_backends: true\n\n    # OPTIONAL. Default: no allowlist. The built-in function denylist still applies.\n    # When set, a call whose name is not listed is denied (forbidden_statement).\n    # Match bare or schema-qualified names in lower case. List aggregates too.\n    # functions:\n    #   allow: [sum, count, date_trunc]\n\n    tables:\n      public.orders:               # schema.table. Wildcards: schema.*  and  *.*\n        effect: allow              # allow | deny. `deny` blocks the whole table.\n        fields:\n          allow: [id, customer_id, amount, region, status, created_at]   # or [\"*\"]\n          deny:  [internal_cost, margin]\n        # OPTIONAL. Row filters. The runner rewrites the table into a subquery.\n        # Every `field` here must also be in `fields.allow`.\n        values:\n          allow:                   # all entries apply (AND)\n            - { field: region, op: in, value: [US, EU] }\n          deny:                    # a row matching any entry is hidden\n            - { field: status, op: in, value: [deleted, draft] }\n        # op: eq | ne | in | not_in | is_null | is_not_null\n        # in / not_in need a non-empty list; is_null / is_not_null take no value.\n\n      public.customers:\n        effect: allow\n        fields:\n          allow: [id, name, region]\n          deny:  [ssn, date_of_birth, email]\n\n      public.employees:\n        effect: deny\n\n  # Same policy, written as a flat rule list (use instead of `tables:`).\n  # finance:\n  #   default: deny\n  #   rules:\n  #     - id: orders.allow\n  #       effect: allow\n  #       table: public.orders\n  #       fields: [id, amount, region, internal_cost]\n  #     - id: orders.no-deleted\n  #       effect: deny\n  #       table: public.orders\n  #       values:\n  #         - { field: status, op: in, value: [deleted] }\n\n  # A policy for a non-postgresql warehouse.\n  # mysql_readonly:\n  #   default: deny\n  #   allow_unpoliced_backends: true\n\n# ---------------------------------------------------------------------------\n# Audit log — one JSON line per request.   OPTIONAL\n# ---------------------------------------------------------------------------\n# Never contains result cells, bound values, or the DSN.\nlog:\n  # OPTIONAL, RESTART. Default: empty. Empty or \"-\" means no file log.\n  # \"{instance}\" becomes env QUERY_RUNNER_ID, or the hostname if that is unset,\n  # so N processes on shared storage write separate files.\n  # SIGHUP reopens this same path (logrotate). A new path needs a restart.\n  path: /var/log/query-runner/queries.jsonl\n  # OPTIONAL, RELOAD. Default true. false drops the statement text from each line.\n  include_sql: true\n\n# ---------------------------------------------------------------------------\n# Environment variables (not YAML keys)\n# ---------------------------------------------------------------------------\n# QUERY_RUNNER_CONFIG             path to this file or its directory (same as -config)\n# QUERY_RUNNER_LISTEN             replaces `listen`\n# QUERY_RUNNER_ENABLED            true|false, replaces `policy.enabled`\n# QUERY_RUNNER_ID                 fills {instance} in log.path\n# <your dsn_env names>            DSN strings, e.g. QUERY_RUNNER_WAREHOUSE_DSN\n# HOSTED_RUNNER_AWS_SECRET_ID     turns on hosted-sync; see docs/config/features/config-reference/design.md\n# HOSTED_RUNNER_SYNC_INTERVAL     hosted-sync period (default 30s)\n# QUERY_RUNNER_FILES_ROOT         root directory for duckdb relative DSNs\n# QUERY_RUNNER_FILES_BUCKET       S3-compatible bucket for syncing duckdb file sources\n# QUERY_RUNNER_FILES_SYNC_INTERVAL sync interval for file sources (default 30s)\n# QUERY_RUNNER_ALLOW_PRIVATE_EGRESS  Go true (1/t/T/true/TRUE) lifts egress: public_only\n# AWS_REGION                      required when hosted sync or file sync builds an AWS client\n# AWS_ROLE_ARN                    IAM role for hosted sync and file sync\n# AWS_ENDPOINT_URL_S3             optional S3-compatible endpoint (falls back to AWS_ENDPOINT_URL)\n# AWS_WEB_IDENTITY_TOKEN_FILE     token file from your platform, exchanged for AWS_ROLE_ARN\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": "/var/log/query-runner/queries.jsonl"
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "warehouse_main": {
+              "dsn": "postgres://u:p@h/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "warehouse_main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_admin_token #1",
+      "files": {
+        "config.yaml": "\nadmin_token_sha256: \"16175223c8ddce5ace0493c948569c211b03c4c6bb3d3e484434999448cffe01\"\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": "16175223c8ddce5ace0493c948569c211b03c4c6bb3d3e484434999448cffe01",
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_admin_token #2",
+      "files": {
+        "config.yaml": "\nadmin_token_sha256: \"short\"\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "admin_token_sha256: sha256 must be 64 hex characters"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_bad_hash",
+      "files": {
+        "config.yaml": "\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"not-a-hash\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "key \"prod\": sha256 must be 64 hex characters"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_directory_policies",
+      "files": {
+        "config.yaml": "\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n",
+        "policies/analytics.yaml": "\ndefault: deny\ntables:\n  public.orders:\n    effect: allow\n    fields: { allow: [\"*\"] }\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "."
+    },
+    {
+      "case": "load_env_disables_runner",
+      "env": {
+        "QUERY_RUNNER_ENABLED": "false"
+      },
+      "files": {
+        "config.yaml": "\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": false,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_env_overrides_listen",
+      "env": {
+        "QUERY_RUNNER_LISTEN": "127.0.0.1:8443"
+      },
+      "files": {
+        "config.yaml": "\nlisten: \":8443\"\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": "127.0.0.1:8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_instance_log_path",
+      "env": {
+        "QUERY_RUNNER_ID": "runner-a"
+      },
+      "files": {
+        "config.yaml": "\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\nlog:\n  path: /var/log/queries-{instance}.jsonl\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": "/var/log/queries-runner-a.jsonl"
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_dir_duplicate_id_rejected",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: dup\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  base_wh:\n    engine: postgresql\n    dsn: \"postgres://localhost/base\"\n",
+        "keys/dup.yaml": "\nsha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\npolicy: p\n"
+      },
+      "got": {
+        "error": "duplicate key id \"dup\""
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_dir_provisions_and_rejects_mismatched_id #1",
+      "files": {
+        "config.yaml": "\npolicies:\n  hosted_open:\n    default: deny\n    tables: {}\nkeys: []\nwarehouses:\n  base_wh:\n    engine: postgresql\n    dsn: \"postgres://localhost/base\"\n",
+        "keys/ten_acme.yaml": "\nid: someone-else\nsha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\npolicy: hosted_open\n"
+      },
+      "got": {
+        "error": "key file \"ten_acme.yaml\": id \"someone-else\" does not match its filename"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_dir_provisions_and_rejects_mismatched_id #2",
+      "files": {
+        "config.yaml": "\npolicies:\n  hosted_open:\n    default: deny\n    tables: {}\nkeys: []\nwarehouses:\n  base_wh:\n    engine: postgresql\n    dsn: \"postgres://localhost/base\"\n",
+        "keys/ten_acme.yaml": "\nsha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\npolicy: hosted_open\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "ten_acme",
+              "policy": "hosted_open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "hosted_open": {
+              "allow_unpoliced_backends": false,
+              "name": "hosted_open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "base_wh": {
+              "dsn": "postgres://localhost/base",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "base_wh",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_directory_sources",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    tables: {}\nwarehouses:\n  base:\n    engine: postgresql\n    dsn: \"postgres://localhost/base\"\n",
+        "keys/tenant_a.yaml": "sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\npolicy: open\nsources: [tenant_a]\n",
+        "warehouses/tenant_a.yaml": "engine: postgresql\ndsn: postgres://localhost/a\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "tenant_a",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": [
+                "tenant_a"
+              ]
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": false,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "base": {
+              "dsn": "postgres://localhost/base",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "base",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            },
+            "tenant_a": {
+              "dsn": "postgres://localhost/a",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "tenant_a",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_sources_scope_resolution",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    tables: {}\nwarehouses:\n  alpha:\n    engine: postgresql\n    dsn: \"postgres://localhost/a\"\n  beta:\n    engine: postgresql\n    dsn: \"postgres://localhost/b\"\nkeys:\n\n  - id: scoped\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\n    sources: [alpha]\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "scoped",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": [
+                "alpha"
+              ]
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": false,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "alpha": {
+              "dsn": "postgres://localhost/a",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "alpha",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            },
+            "beta": {
+              "dsn": "postgres://localhost/b",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "beta",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_sources_unknown_warehouse_rejected",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    tables: {}\nwarehouses:\n  alpha:\n    engine: postgresql\n    dsn: \"postgres://localhost/a\"\n  beta:\n    engine: postgresql\n    dsn: \"postgres://localhost/b\"\nkeys:\n\n  - id: typo\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\n    sources: [alpah]\n"
+      },
+      "got": {
+        "error": "key \"typo\": sources names unknown warehouse \"alpah\""
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_key_without_sources_is_unrestricted",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    tables: {}\nwarehouses:\n  alpha:\n    engine: postgresql\n    dsn: \"postgres://localhost/a\"\n  beta:\n    engine: postgresql\n    dsn: \"postgres://localhost/b\"\nkeys:\n\n  - id: open\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "open",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": false,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "alpha": {
+              "dsn": "postgres://localhost/a",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "alpha",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            },
+            "beta": {
+              "dsn": "postgres://localhost/b",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "beta",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_missing_policy_on_key",
+      "files": {
+        "config.yaml": "\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: missing\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "key \"prod\" names missing policy \"missing\""
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_missing_warehouses_and_keys_dirs_is_not_an_error",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "k",
+              "policy": "p",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "p": {
+              "allow_unpoliced_backends": false,
+              "name": "p"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "postgres://localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #1",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: bigquery\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "bigquery",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #2",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: clickhouse\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "clickhouse",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #3",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: databricks\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "databricks",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #4",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: mysql\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "mysql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #5",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: redshift\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "redshift",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #6",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: snowflake\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "snowflake",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_non_postgres_engines_accepted #7",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: sqlserver\n    dsn: \"user:pass@tcp(localhost:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(localhost:3306)/db",
+              "egress": "any",
+              "engine": "sqlserver",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #1",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tabels: {}\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "parse <tmp>/config.yaml: policies.p: unknown field `tabels`, expected one of `default`, `tables`, `rules`, `allow_unpoliced_backends`, `functions` at line 5 column 5"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #2",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "warehouse \"main\": engine is required"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #3",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n    schemass: [x]\n"
+      },
+      "got": {
+        "error": "parse <tmp>/config.yaml: warehouses.main: unknown field `schemass`, expected one of `enabled`, `engine`, `dsn`, `dsn_env`, `schemas`, `memory_limit`, `threads`, `egress` at line 14 column 5"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #4",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n    threads: 0\n"
+      },
+      "got": {
+        "error": "warehouse \"main\": threads must be >= 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #5",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables:\n      public.t:\n        effect: allow\n        fields: {allow: [a]}\n        values:\n          deny: [{field: a, op: neq, value: 1}]\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "policy \"p\": table public.t: unsupported value op \"neq\" on a"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #6",
+      "files": {
+        "config.yaml": "policy:\n  concurrency: 0\n\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "concurrency must be >= 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #7",
+      "files": {
+        "config.yaml": "policy:\n  max_rows: 0\n\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "max_rows must be >= 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #8",
+      "files": {
+        "config.yaml": "policy:\n  statement_timeout: 0s\n\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "statement_timeout must be > 0"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_rejects_mistakes #9",
+      "files": {
+        "config.yaml": "statment_timeout: 5s\n\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  main:\n    engine: postgresql\n    dsn: \"postgres://localhost/db\"\n"
+      },
+      "got": {
+        "error": "parse <tmp>/config.yaml: line 1: unknown field `statment_timeout`, expected one of `listen`, `admin_listen`, `admin_token_sha256`, `tls`, `policy`, `policies`, `keys`, `warehouses`, `log`, `allow_cidrs`"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_unknown_key_in_folder_files_rejected #1",
+      "files": {
+        "config.yaml": "\npolicies:\n  p: {default: deny, tables: {}}\nkeys:\n  - {id: k, sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\", policy: p}\nwarehouses:\n  main: {engine: postgresql, dsn: \"postgres://localhost/db\"}\n",
+        "keys/k2.yaml": "sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\npolicy: p\nbogus: 1\n"
+      },
+      "got": {
+        "error": "parse k2.yaml: unknown field `bogus`, expected one of `id`, `sha256`, `policy`, `sources` at line 3 column 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_unknown_key_in_folder_files_rejected #2",
+      "files": {
+        "config.yaml": "\npolicies:\n  p: {default: deny, tables: {}}\nkeys:\n  - {id: k, sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\", policy: p}\nwarehouses:\n  main: {engine: postgresql, dsn: \"postgres://localhost/db\"}\n",
+        "policies/named.yaml": "a:\n  default: deny\n  bogus: 1\n"
+      },
+      "got": {
+        "error": "parse named.yaml: a: unknown field `bogus`, expected one of `default`, `tables`, `rules`, `allow_unpoliced_backends`, `functions` at line 3 column 3"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_unknown_key_in_folder_files_rejected #3",
+      "files": {
+        "config.yaml": "\npolicies:\n  p: {default: deny, tables: {}}\nkeys:\n  - {id: k, sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\", policy: p}\nwarehouses:\n  main: {engine: postgresql, dsn: \"postgres://localhost/db\"}\n",
+        "policies/q.yaml": "default: deny\nbogus: 1\n"
+      },
+      "got": {
+        "error": "parse q.yaml: unknown field `bogus`, expected one of `default`, `tables`, `rules`, `allow_unpoliced_backends`, `functions` at line 2 column 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_unknown_key_in_folder_files_rejected #4",
+      "files": {
+        "config.yaml": "\npolicies:\n  p: {default: deny, tables: {}}\nkeys:\n  - {id: k, sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\", policy: p}\nwarehouses:\n  main: {engine: postgresql, dsn: \"postgres://localhost/db\"}\n",
+        "warehouses/w.yaml": "engine: postgresql\ndsn: x\nbogus: 1\n"
+      },
+      "got": {
+        "error": "parse w.yaml: unknown field `bogus`, expected one of `enabled`, `engine`, `dsn`, `dsn_env`, `schemas`, `memory_limit`, `threads`, `egress` at line 3 column 1"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_unsupported_engine_rejected",
+      "files": {
+        "config.yaml": "\npolicies:\n  analytics:\n    default: deny\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  main:\n    engine: oracle\n    dsn: \"whatever\"\n"
+      },
+      "got": {
+        "error": "warehouse \"main\": engine \"oracle\" is not supported"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_valid_file",
+      "env": {
+        "QUERY_RUNNER_WAREHOUSE_DSN": "postgres://user:pass@localhost/db"
+      },
+      "files": {
+        "config.yaml": "\nlisten: \":8443\"\nadmin_listen: \"127.0.0.1:9090\"\npolicy:\n  enabled: true\n  statement_timeout: 30s\n  concurrency: 4\n  max_rows: 10\n  max_request_bytes: 2048\npolicies:\n  analytics:\n    default: deny\n    tables:\n      public.orders:\n        effect: allow\n        fields:\n          allow: [id, amount, region]\n        values:\n          allow:\n            - { field: region, op: in, value: [US, EU] }\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: analytics\nwarehouses:\n  warehouse_main:\n    engine: postgresql\n    dsn_env: QUERY_RUNNER_WAREHOUSE_DSN\n    schemas: [public]\nlog:\n  path: /tmp/queries.jsonl\n  include_sql: true\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "analytics",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": "/tmp/queries.jsonl"
+          },
+          "ops": {
+            "concurrency": 4,
+            "enabled": true,
+            "max_request_bytes": 2048,
+            "max_rows": 10,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 30000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "analytics": {
+              "allow_unpoliced_backends": false,
+              "name": "analytics"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "warehouse_main": {
+              "dsn": "postgres://user:pass@localhost/db",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "warehouse_main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_dir_duplicate_name_rejected",
+      "files": {
+        "config.yaml": "\npolicies:\n  p:\n    default: deny\n    tables: {}\nkeys:\n  - id: k\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: p\nwarehouses:\n  dup:\n    engine: postgresql\n    dsn: \"postgres://localhost/a\"\n",
+        "warehouses/dup.yaml": "dsn: \"postgres://localhost/b\""
+      },
+      "got": {
+        "error": "duplicate warehouse \"dup\""
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_dir_provisions",
+      "files": {
+        "config.yaml": "\npolicies:\n  hosted_open:\n    default: deny\n    tables:\n      \"*.*\": { effect: allow, fields: { allow: [\"*\"] } }\nkeys:\n  - id: base\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: hosted_open\nwarehouses:\n  base_wh:\n    engine: postgresql\n    dsn: \"postgres://localhost/base\"\n",
+        "warehouses/ten_acme.yaml": "\nengine: postgresql\ndsn: \"postgres://localhost/acme\"\nschemas: [public]\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "base",
+              "policy": "hosted_open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "hosted_open": {
+              "allow_unpoliced_backends": false,
+              "name": "hosted_open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "base_wh": {
+              "dsn": "postgres://localhost/base",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "base_wh",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            },
+            "ten_acme": {
+              "dsn": "postgres://localhost/acme",
+              "egress": "any",
+              "engine": "postgresql",
+              "memory_limit": null,
+              "name": "ten_acme",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_egress #1",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: mysql\n    dsn: \"user:pass@tcp(db.example.com:3306)/db\"\n    egress: any"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(db.example.com:3306)/db",
+              "egress": "any",
+              "engine": "mysql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_egress #2",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: mysql\n    dsn: \"user:pass@tcp(db.example.com:3306)/db\"\n    egress: private"
+      },
+      "got": {
+        "error": "warehouse \"main\": egress \"private\": want any or public_only"
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_egress #3",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: mysql\n    dsn: \"user:pass@tcp(db.example.com:3306)/db\"\n    egress: public_only"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(db.example.com:3306)/db",
+              "egress": "public_only",
+              "engine": "mysql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    },
+    {
+      "case": "load_warehouse_egress #4",
+      "files": {
+        "config.yaml": "\npolicies:\n  open:\n    default: deny\n    allow_unpoliced_backends: true\n    tables: {}\nkeys:\n  - id: prod\n    sha256: \"ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9\"\n    policy: open\nwarehouses:\n  main:\n    engine: mysql\n    dsn: \"user:pass@tcp(db.example.com:3306)/db\"\n"
+      },
+      "got": {
+        "config": {
+          "admin_listen": "127.0.0.1:9090",
+          "admin_token_sha256": null,
+          "allow_cidrs": [],
+          "keys": [
+            {
+              "id": "prod",
+              "policy": "open",
+              "sha256": "ae0a50bb1379c9d9d08a13b638e29cd0ccb66a2a35142f546f87e39d61efcfb9",
+              "sources": []
+            }
+          ],
+          "listen": ":8443",
+          "log": {
+            "include_sql": true,
+            "path": ""
+          },
+          "ops": {
+            "concurrency": 8,
+            "enabled": true,
+            "max_request_bytes": 1048576,
+            "max_rows": 100000,
+            "max_stream_rows": 10000000,
+            "statement_timeout_ms": 60000,
+            "stream_timeout_ms": 600000
+          },
+          "policies": {
+            "open": {
+              "allow_unpoliced_backends": true,
+              "name": "open"
+            }
+          },
+          "tls": null,
+          "warehouses": {
+            "main": {
+              "dsn": "user:pass@tcp(db.example.com:3306)/db",
+              "egress": "any",
+              "engine": "mysql",
+              "memory_limit": null,
+              "name": "main",
+              "schemas": [
+                "public"
+              ],
+              "threads": 0
+            }
+          }
+        }
+      },
+      "target": "config.yaml"
+    }
+  ]
+}

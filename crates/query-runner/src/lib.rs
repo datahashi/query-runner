@@ -1,6 +1,7 @@
 //! Warehouse query runner: access policy, execution, schema introspection, audit, and HTTP API.
 
 pub mod audit;
+pub mod config;
 pub mod egress;
 pub mod log;
 pub mod policy;

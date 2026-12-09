@@ -1,0 +1,140 @@
+# Query Runner — example config.
+# The operator edits this file. The engine never fetches it.
+# Reload with SIGHUP, or POST /admin/v1/reload (localhost/trusted network).
+# Pause without a reload: POST /admin/v1/pause (localhost).
+#
+# Storage is this file (and optional policies/*.yaml, warehouses/*.yaml,
+# keys/*.yaml, next to it) plus a JSONL log. There is no runner database.
+# warehouses/ and keys/ exist for callers that provision entries
+# programmatically (one file per resource, filename = its name/id) rather than
+# hand-editing this file. Optional hosted-sync (HOSTED_RUNNER_AWS_SECRET_ID)
+# writes the same files.
+
+listen: ":8443"
+# Public listener. Put TLS on the ingress in front of this process, or set tls: below.
+# Overlay: QUERY_RUNNER_LISTEN, if set, replaces listen after the file is read.
+# The community engine sets this when it starts this binary as a loopback child
+# so the child does not bind all interfaces.
+# tls:
+#   cert: /etc/query-runner/tls.crt
+#   key: /etc/query-runner/tls.key
+
+admin_listen: "127.0.0.1:9090"
+
+# Ops — kill switch and caps. Not access.
+policy:
+  enabled: true
+  statement_timeout: 60s
+  concurrency: 8
+  max_rows: 100000
+  max_request_bytes: 1048576
+  # A `stream: true` request (rollup builds) writes rows as it reads them,
+  # so it has its own caps instead of max_rows and statement_timeout.
+  max_stream_rows: 10000000
+  stream_timeout: 10m
+
+# Access — physical allow/deny. Default is deny. Deny wins.
+# Each key below names one of these policies.
+policies:
+  analytics:
+    default: deny
+    tables:
+      public.orders:
+        effect: allow
+        fields:
+          allow: [id, customer_id, amount, region, status, created_at]
+          deny:  [internal_cost, margin]
+        values:
+          allow:
+            - { field: region, op: in, value: [US, EU] }
+          deny:
+            - { field: status, op: in, value: [deleted, draft] }
+
+      public.order_items:
+        effect: allow
+        fields:
+          allow: [id, order_id, product_id, quantity, amount]
+          deny:  []
+
+      public.customers:
+        effect: allow
+        fields:
+          allow: [id, name, region]
+          deny:  [ssn, date_of_birth, email]
+
+      public.employees:
+        effect: deny
+
+  # Wider key for a finance Connection on the same runner / DSN.
+  finance:
+    default: deny
+    tables:
+      public.orders:
+        effect: allow
+        fields:
+          allow: [id, customer_id, amount, region, status, created_at, internal_cost]
+        values:
+          deny:
+            - { field: status, op: in, value: [deleted] }
+      public.order_items:
+        effect: allow
+        fields:
+          allow: ["*"]
+
+# Runner keys. The engine sends one as Authorization: Bearer.
+# Store hashes only. Make a random key and its hash with:
+#   key=$(openssl rand -hex 32); printf '%s' "$key" | sha256sum
+# The runner does not start until the placeholder below is replaced.
+keys:
+  - id: prod
+    sha256: "REPLACE_WITH_SHA256_HEX_OF_THE_KEY"
+    policy: analytics
+  # - id: finance
+  #   sha256: "…"
+  #   policy: finance
+  # Rotation: add `prod-next`, update the Connection, then delete `prod`.
+  #
+  # `sources` limits a key to the named warehouses. Omitted, a key can address
+  # every warehouse in this process — fine when one team owns them all. On a
+  # runner shared between tenants, give each tenant's key its own source so a
+  # leaked or misrouted key cannot read another tenant's warehouse. A scoped
+  # key asking for any other source gets the same 404 unknown_source as a
+  # nonexistent one, so it cannot even learn which sources exist.
+  # - id: tenant_a
+  #   sha256: "…"
+  #   policy: analytics
+  #   sources: [warehouse_a]
+
+# Warehouses this process can open. Names must match the Source / Connection name.
+# engine (required): postgresql | mysql | clickhouse | redshift | sqlserver | databricks | snowflake | bigquery | duckdb.
+# Only postgresql gets table/field/value access policy — the other engines need a
+# key whose policy sets allow_unpoliced_backends: true, or every request is denied.
+warehouses:
+  warehouse_main:
+    engine: postgresql
+    # DSN stays here. It is never sent to the engine, never logged, never put in an error.
+    dsn_env: QUERY_RUNNER_WAREHOUSE_DSN
+    # Or inline (worse): dsn: "postgres://user:pass@localhost:5432/app?sslmode=require"
+    schemas: [public]
+  # warehouse_events:
+  #   engine: mysql
+  #   dsn_env: QUERY_RUNNER_EVENTS_DSN   # user:pass@tcp(host:3306)/db
+  #   schemas: [app]
+  # warehouse_analytics:
+  #   engine: clickhouse
+  #   dsn_env: QUERY_RUNNER_CH_DSN       # http(s)://user:pass@host:8123/db or clickhouse://user:pass@host:9000/db
+  #   schemas: [default]
+  # warehouse_files:
+  #   engine: duckdb
+  #   dsn: /var/lib/query-runner/files/tenant--connection  # or relative to QUERY_RUNNER_FILES_ROOT
+  #   memory_limit: 512MB                                  # optional DuckDB cap (default 512MB)
+  #   threads: 2                                           # optional thread count (default 2)
+
+log:
+  path: /var/log/query-runner/queries.jsonl
+  include_sql: true
+  # include_sql logs the statement text, not args and not result cells.
+
+# Optional. Reject callers outside this set in addition to the Bearer check.
+# allow_cidrs:
+#   - 203.0.113.0/24
