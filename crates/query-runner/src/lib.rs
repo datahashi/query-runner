@@ -5,6 +5,7 @@ pub mod config;
 pub mod egress;
 pub mod log;
 pub mod policy;
+pub mod run;
 mod timestamp;
 mod tls;
 

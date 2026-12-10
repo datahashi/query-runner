@@ -13,7 +13,11 @@ path = "src/lib.rs"
 [dependencies]
 # WHY: Hosted sync loads AWS configuration, assumes roles through STS,
 # reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
+base64 = { workspace = true }
+chrono = { workspace = true }
 # WHY: the operator commands (check, source, key, policy, init, status).
+deadpool-postgres = { workspace = true }
+futures-util = { workspace = true }
 hex = { workspace = true }
 parking_lot = { workspace = true }
 http = { workspace = true }
@@ -29,7 +33,10 @@ serde_json = { workspace = true }
 serde_yaml_ng = { workspace = true }
 sha2 = { workspace = true }
 subtle = { workspace = true }
+thiserror = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "net", "process", "signal", "time", "rt", "rt-multi-thread", "macros", "sync"] }
+tokio-postgres = { workspace = true }
+tokio-postgres-rustls = { workspace = true }
 
 tower-service = { workspace = true }
 
