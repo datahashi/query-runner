@@ -4,9 +4,16 @@
 
 use crate::BoxFuture;
 mod cell;
+#[cfg(feature = "clickhouse")]
+mod clickhouse;
 mod collect;
+mod duckdb;
 mod error;
+#[cfg(feature = "mysql")]
+mod mysql;
 mod postgres;
+#[cfg(feature = "sqlserver")]
+mod sqlserver;
 mod value;
 
 use std::collections::BTreeMap;
@@ -17,14 +24,32 @@ use serde_json::Value;
 
 use crate::egress::Mode;
 
+#[cfg(feature = "clickhouse")]
+pub use clickhouse::{
+    ClickhouseDsnError, ClickhouseEndpoint, ClickhouseExecutor, ClickhouseProgressSum,
+    classify_clickhouse_server_message, engine_reports_bytes_scanned, open_clickhouse,
+    parse_progress_read_bytes, translate_clickhouse_dsn,
+};
 pub use collect::{Collector, MAX_MATERIALIZED_BYTES, cell_bytes, collect_query, row_bytes};
+pub use duckdb::{
+    DuckdbExecutor, DuckdbOptions, check_forbidden_statement, open_duckdb, table_name_for,
+};
 pub use error::{
     RunError, SinkError, classify_driver_error, classify_sqlstate, is_statement_sqlstate,
     redact_secrets,
 };
+#[cfg(feature = "mysql")]
+pub use mysql::{MysqlExecutor, classify_mysql_server_error, open_mysql};
 pub use postgres::{
     PostgresExecutor, inline_simple_query_args, open_postgres, open_postgres_with_mode,
     open_redshift,
+};
+#[cfg(feature = "sqlserver")]
+pub use sqlserver::{
+    ParsedSqlServerDsn, SqlServerCell, SqlServerColumnDesc, SqlServerEncryption, SqlServerExecutor,
+    SqlServerParam, SqlServerRowSet, SqlServerSession, SqlServerSessionError,
+    classify_sqlserver_error_code, classify_sqlserver_session_error, encode_sqlserver_cell,
+    json_arg_to_sqlserver, open_sqlserver, parse_sqlserver_dsn,
 };
 pub use value::{
     decode_pg_binary, decode_pg_text, encode_bytes_cell, format_utc_timestamp, is_binary_type,
@@ -124,7 +149,7 @@ pub trait Executor: Send + Sync {
 ///
 /// Empty `engine` and `"postgresql"` open the Postgres extended-protocol pool.
 /// `"redshift"` opens the Postgres simple-query-protocol pool with client-side
-/// parameter inlining.
+/// parameter inlining. `"duckdb"` opens a locked-down file warehouse over `dsn`.
 /// `max_conns == 0` leaves the pool at its default size.
 pub async fn open_backend(
     engine: &str,
@@ -141,8 +166,104 @@ pub async fn open_backend(
             let exec = open_redshift(dsn, max_conns, mode).await?;
             Ok(Box::new(exec))
         }
+        "duckdb" => {
+            let exec = open_duckdb(dsn, DuckdbOptions::default()).await?;
+            Ok(Box::new(exec))
+        }
+        #[cfg(feature = "mysql")]
+        "mysql" => {
+            let exec = open_mysql(dsn, max_conns, mode).await?;
+            Ok(Box::new(exec))
+        }
+        #[cfg(feature = "clickhouse")]
+        "clickhouse" => {
+            let exec = open_clickhouse(dsn, max_conns, mode).await?;
+            Ok(Box::new(exec))
+        }
+        #[cfg(feature = "sqlserver")]
+        "sqlserver" => {
+            let exec = open_sqlserver(dsn, max_conns, mode).await?;
+            Ok(Box::new(exec))
+        }
         other => Err(RunError::Unreachable {
             detail: Some(format!("unsupported engine {other:?}")),
         }),
     }
+}
+
+#[cfg(any(feature = "mysql", feature = "clickhouse", feature = "sqlserver"))]
+pub(crate) fn split_host_port(input: &str, default_port: u16) -> Result<(String, u16), String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return Err("missing host".into());
+    }
+    if let Some(rest) = trimmed.strip_prefix('[') {
+        let (host, after) = rest
+            .split_once(']')
+            .ok_or_else(|| "unterminated ipv6 literal".to_owned())?;
+        if host.is_empty() {
+            return Err("empty ipv6 host".into());
+        }
+        if after.is_empty() {
+            return Ok((host.to_owned(), default_port));
+        }
+        let port_str = after
+            .strip_prefix(':')
+            .ok_or_else(|| "invalid port separator after ipv6 host".to_owned())?;
+        let port: u16 = port_str
+            .parse()
+            .map_err(|_| "invalid port number".to_owned())?;
+        return Ok((host.to_owned(), port));
+    }
+    if let Some((host, port_str)) = trimmed.rsplit_once(':')
+        && !host.contains(':')
+    {
+        if host.is_empty() {
+            return Err("empty host".into());
+        }
+        let port: u16 = port_str
+            .parse()
+            .map_err(|_| "invalid port number".to_owned())?;
+        return Ok((host.to_owned(), port));
+    }
+    Ok((trimmed.to_owned(), default_port))
+}
+
+#[cfg(any(feature = "mysql", feature = "clickhouse", feature = "sqlserver"))]
+pub(crate) fn parse_short_duration(raw: &str) -> Option<Duration> {
+    let trimmed = raw.trim();
+    if let Some(ms) = trimmed.strip_suffix("ms") {
+        return ms.parse::<u64>().ok().map(Duration::from_millis);
+    }
+    if let Some(s) = trimmed.strip_suffix('s') {
+        return s.parse::<u64>().ok().map(Duration::from_secs);
+    }
+    if let Some(m) = trimmed.strip_suffix('m') {
+        return m
+            .parse::<u64>()
+            .ok()
+            .map(|mins| Duration::from_secs(mins.saturating_mul(60)));
+    }
+    trimmed.parse::<u64>().ok().map(Duration::from_secs)
+}
+
+#[cfg(any(feature = "mysql", feature = "clickhouse", feature = "sqlserver"))]
+pub(crate) fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(hex_str) = std::str::from_utf8(&bytes[i + 1..i + 3])
+            && let Ok(byte) = u8::from_str_radix(hex_str, 16)
+        {
+            out.push(byte);
+            i += 3;
+            continue;
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }

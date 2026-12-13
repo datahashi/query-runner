@@ -1,0 +1,1289 @@
+{
+  "cases": [
+    {
+      "case": "int1_values",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i1",
+            "type": "TINYINT"
+          },
+          {
+            "name": "zero_i1",
+            "type": "TINYINT"
+          },
+          {
+            "name": "max_i1",
+            "type": "TINYINT"
+          },
+          {
+            "name": "min_u1",
+            "type": "UTINYINT"
+          },
+          {
+            "name": "max_u1",
+            "type": "UTINYINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -128,
+            0,
+            127,
+            0,
+            255
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-128)::TINYINT AS min_i1, 0::TINYINT AS zero_i1, 127::TINYINT AS max_i1, 0::UTINYINT AS min_u1, 255::UTINYINT AS max_u1"
+    },
+    {
+      "case": "int2_values",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i2",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "zero_i2",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "max_i2",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "max_u2",
+            "type": "USMALLINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -32768,
+            0,
+            32767,
+            65535
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-32768)::SMALLINT AS min_i2, 0::SMALLINT AS zero_i2, 32767::SMALLINT AS max_i2, 65535::USMALLINT AS max_u2"
+    },
+    {
+      "case": "int4_values",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i4",
+            "type": "INTEGER"
+          },
+          {
+            "name": "val_i4",
+            "type": "INTEGER"
+          },
+          {
+            "name": "max_i4",
+            "type": "INTEGER"
+          },
+          {
+            "name": "max_u4",
+            "type": "UINTEGER"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -2147483648,
+            42,
+            2147483647,
+            4294967295
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-2147483648)::INTEGER AS min_i4, 42::INTEGER AS val_i4, 2147483647::INTEGER AS max_i4, 4294967295::UINTEGER AS max_u4"
+    },
+    {
+      "case": "int8_values",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i8",
+            "type": "BIGINT"
+          },
+          {
+            "name": "zero_i8",
+            "type": "BIGINT"
+          },
+          {
+            "name": "max_i8",
+            "type": "BIGINT"
+          },
+          {
+            "name": "max_u8",
+            "type": "UBIGINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -9223372036854775808,
+            0,
+            9223372036854775807,
+            18446744073709551615
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-9223372036854775808)::BIGINT AS min_i8, 0::BIGINT AS zero_i8, 9223372036854775807::BIGINT AS max_i8, 18446744073709551615::UBIGINT AS max_u8"
+    },
+    {
+      "case": "hugeint_values",
+      "got": {
+        "columns": [
+          {
+            "name": "min_h",
+            "type": "HUGEINT"
+          },
+          {
+            "name": "zero_h",
+            "type": "HUGEINT"
+          },
+          {
+            "name": "max_h",
+            "type": "HUGEINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -170141183460469231731687303715884105727,
+            0,
+            170141183460469231731687303715884105727
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-170141183460469231731687303715884105727)::HUGEINT AS min_h, 0::HUGEINT AS zero_h, 170141183460469231731687303715884105727::HUGEINT AS max_h"
+    },
+    {
+      "case": "uhugeint_values",
+      "got": {
+        "columns": [
+          {
+            "name": "zero_uh",
+            "type": "UHUGEINT"
+          },
+          {
+            "name": "max_uh",
+            "type": "UHUGEINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            340282366920938463463374607431768211455
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0::UHUGEINT AS zero_uh, 340282366920938463463374607431768211455::UHUGEINT AS max_uh"
+    },
+    {
+      "case": "decimal_standard",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "DECIMAL(10,0)"
+          },
+          {
+            "name": "pos",
+            "type": "DECIMAL(10,2)"
+          },
+          {
+            "name": "neg",
+            "type": "DECIMAL(12,5)"
+          },
+          {
+            "name": "scale2",
+            "type": "DECIMAL(10,2)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            123.45,
+            -9876.54321,
+            100.00
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0::DECIMAL(10,0) AS z, 123.45::DECIMAL(10,2) AS pos, (-9876.54321)::DECIMAL(12,5) AS neg, 100.00::DECIMAL(10,2) AS scale2"
+    },
+    {
+      "case": "decimal_38",
+      "got": {
+        "columns": [
+          {
+            "name": "huge",
+            "type": "DECIMAL(38,8)"
+          },
+          {
+            "name": "tiny",
+            "type": "DECIMAL(38,14)"
+          },
+          {
+            "name": "max_d38",
+            "type": "DECIMAL(38,0)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            123456789012345678901234567890.12345678,
+            -0.00000000012345,
+            99999999999999999999999999999999999999
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 123456789012345678901234567890.12345678::DECIMAL(38,8) AS huge, (-0.00000000012345)::DECIMAL(38,14) AS tiny, 99999999999999999999999999999999999999::DECIMAL(38,0) AS max_d38"
+    },
+    {
+      "case": "float4_values",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "FLOAT"
+          },
+          {
+            "name": "pos",
+            "type": "FLOAT"
+          },
+          {
+            "name": "neg",
+            "type": "FLOAT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            1.5,
+            -3.25
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0.0::FLOAT AS z, 1.5::FLOAT AS pos, (-3.25)::FLOAT AS neg"
+    },
+    {
+      "case": "float8_values",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "pi",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "neg_sci",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            3.141592653589793,
+            -12500000000
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0.0::DOUBLE AS z, 3.141592653589793::DOUBLE AS pi, (-1.25e10)::DOUBLE AS neg_sci"
+    },
+    {
+      "case": "float4_infinity",
+      "got": {
+        "columns": [
+          {
+            "name": "inf4",
+            "type": "FLOAT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'Infinity'::FLOAT AS inf4"
+    },
+    {
+      "case": "float8_infinity",
+      "got": {
+        "columns": [
+          {
+            "name": "inf8",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'Infinity'::DOUBLE AS inf8"
+    },
+    {
+      "case": "float8_neg_infinity",
+      "got": {
+        "columns": [
+          {
+            "name": "ninf8",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "-Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '-Infinity'::DOUBLE AS ninf8"
+    },
+    {
+      "case": "float8_nan",
+      "got": {
+        "columns": [
+          {
+            "name": "nan8",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "NaN"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'NaN'::DOUBLE AS nan8"
+    },
+    {
+      "case": "bool_values",
+      "got": {
+        "columns": [
+          {
+            "name": "t",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "f",
+            "type": "BOOLEAN"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            true,
+            false
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT true AS t, false AS f"
+    },
+    {
+      "case": "text_and_varchar",
+      "got": {
+        "columns": [
+          {
+            "name": "empty_t",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "t",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "u",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "",
+            "hello world",
+            "café 🚀"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ''::VARCHAR AS empty_t, 'hello world'::VARCHAR AS t, 'café 🚀'::VARCHAR AS u"
+    },
+    {
+      "case": "blob_values",
+      "got": {
+        "columns": [
+          {
+            "name": "empty_b",
+            "type": "BLOB"
+          },
+          {
+            "name": "raw_b",
+            "type": "BLOB"
+          },
+          {
+            "name": "hello_b",
+            "type": "BLOB"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "",
+            "AAEC/w==",
+            "aGVsbG8="
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ''::BLOB AS empty_b, '\\x00\\x01\\x02\\xFF'::BLOB AS raw_b, 'hello'::BLOB AS hello_b"
+    },
+    {
+      "case": "date_values",
+      "got": {
+        "columns": [
+          {
+            "name": "d1",
+            "type": "DATE"
+          },
+          {
+            "name": "epoch_d",
+            "type": "DATE"
+          },
+          {
+            "name": "d2",
+            "type": "DATE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T00:00:00Z",
+            "1970-01-01T00:00:00Z",
+            "1999-12-31T00:00:00Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT DATE '2026-08-15' AS d1, DATE '1970-01-01' AS epoch_d, DATE '1999-12-31' AS d2"
+    },
+    {
+      "case": "time_values",
+      "got": {
+        "columns": [
+          {
+            "name": "midnight",
+            "type": "TIME"
+          },
+          {
+            "name": "afternoon",
+            "type": "TIME"
+          },
+          {
+            "name": "micros",
+            "type": "TIME"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "00:00:00",
+            "13:45:30",
+            "23:59:59.123456"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIME '00:00:00' AS midnight, TIME '13:45:30' AS afternoon, TIME '23:59:59.123456' AS micros"
+    },
+    {
+      "case": "timetz_values",
+      "got": {
+        "columns": [
+          {
+            "name": "tz_utc",
+            "type": "TIMETZ"
+          },
+          {
+            "name": "tz_off",
+            "type": "TIMETZ"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "13:45:30+00:00",
+            "13:45:30.5+02:30"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMETZ '13:45:30+00' AS tz_utc, TIMETZ '13:45:30.5+02:30' AS tz_off"
+    },
+    {
+      "case": "timestamp_values",
+      "got": {
+        "columns": [
+          {
+            "name": "ts1",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "ts_micro",
+            "type": "TIMESTAMP"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789012Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMP '2026-08-15 12:00:00' AS ts1, TIMESTAMP '2026-08-15 12:34:56.789012' AS ts_micro"
+    },
+    {
+      "case": "timestamp_s_and_ms",
+      "got": {
+        "columns": [
+          {
+            "name": "ts_s",
+            "type": "TIMESTAMP_S"
+          },
+          {
+            "name": "ts_ms",
+            "type": "TIMESTAMP_MS"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMP_S '2026-08-15 12:00:00' AS ts_s, TIMESTAMP_MS '2026-08-15 12:34:56.789' AS ts_ms"
+    },
+    {
+      "case": "timestamp_ns_values",
+      "got": {
+        "columns": [
+          {
+            "name": "ts_ns",
+            "type": "TIMESTAMP_NS"
+          },
+          {
+            "name": "ts_ns_1",
+            "type": "TIMESTAMP_NS"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:34:56.123456789Z",
+            "1970-01-01T00:00:00.000000001Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMP_NS '2026-08-15 12:34:56.123456789' AS ts_ns, TIMESTAMP_NS '1970-01-01 00:00:00.000000001' AS ts_ns_1"
+    },
+    {
+      "case": "timestamptz_values",
+      "got": {
+        "columns": [
+          {
+            "name": "tstz1",
+            "type": "TIMESTAMPTZ"
+          },
+          {
+            "name": "tstz_off",
+            "type": "TIMESTAMPTZ"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:30:00.25Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMPTZ '2026-08-15 12:00:00+00' AS tstz1, TIMESTAMPTZ '2026-08-15 14:30:00.25+02' AS tstz_off"
+    },
+    {
+      "case": "interval_values",
+      "got": {
+        "columns": [
+          {
+            "name": "zero_iv",
+            "type": "INTERVAL"
+          },
+          {
+            "name": "full_iv",
+            "type": "INTERVAL"
+          },
+          {
+            "name": "neg_iv",
+            "type": "INTERVAL"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "PT0S",
+            "P1Y2M3DT4H5M6.789S",
+            "P-5D"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT INTERVAL '0 seconds' AS zero_iv, INTERVAL '1 year 2 months 3 days 4 hours 5 minutes 6 seconds 789 milliseconds' AS full_iv, INTERVAL '-5 days' AS neg_iv"
+    },
+    {
+      "case": "uuid_values",
+      "got": {
+        "columns": [
+          {
+            "name": "u1",
+            "type": "UUID"
+          },
+          {
+            "name": "u_zero",
+            "type": "UUID"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "550e8400-e29b-41d4-a716-446655440000",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '550e8400-e29b-41d4-a716-446655440000'::UUID AS u1, '00000000-0000-0000-0000-000000000000'::UUID AS u_zero"
+    },
+    {
+      "case": "list_values",
+      "got": {
+        "columns": [
+          {
+            "name": "i_list",
+            "type": "INTEGER[]"
+          },
+          {
+            "name": "i_nulls",
+            "type": "INTEGER[]"
+          },
+          {
+            "name": "i_empty",
+            "type": "INTEGER[]"
+          },
+          {
+            "name": "t_list",
+            "type": "VARCHAR[]"
+          },
+          {
+            "name": "nested_list",
+            "type": "INTEGER[][]"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              10,
+              null,
+              30
+            ],
+            [],
+            [
+              "a",
+              "b,c",
+              null,
+              ""
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT [1, 2, 3] AS i_list, [10, NULL, 30] AS i_nulls, []::INTEGER[] AS i_empty, ['a', 'b,c', NULL, ''] AS t_list, [[1, 2], [3]] AS nested_list"
+    },
+    {
+      "case": "array_values",
+      "got": {
+        "columns": [
+          {
+            "name": "fixed_arr",
+            "type": "INTEGER[3]"
+          },
+          {
+            "name": "fixed_str",
+            "type": "VARCHAR[2]"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              "x",
+              null
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT [1, 2, 3]::INTEGER[3] AS fixed_arr, ['x', NULL]::VARCHAR[2] AS fixed_str"
+    },
+    {
+      "case": "struct_values",
+      "got": {
+        "columns": [
+          {
+            "name": "s_basic",
+            "type": "STRUCT(\"a\" INTEGER, \"b\" VARCHAR, \"c\" BOOLEAN)"
+          },
+          {
+            "name": "s_nested",
+            "type": "STRUCT(\"nested\" STRUCT(\"x\" INTEGER, \"y\" INTEGER), \"items\" INTEGER[])"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "a": 1,
+              "b": "two",
+              "c": true
+            },
+            {
+              "items": [
+                1,
+                2
+              ],
+              "nested": {
+                "x": 10,
+                "y": null
+              }
+            }
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT {'a': 1, 'b': 'two', 'c': true} AS s_basic, {'nested': {'x': 10, 'y': NULL}, 'items': [1, 2]} AS s_nested"
+    },
+    {
+      "case": "map_values",
+      "got": {
+        "columns": [
+          {
+            "name": "m_str_int",
+            "type": "MAP(VARCHAR, INTEGER)"
+          },
+          {
+            "name": "m_int_str",
+            "type": "MAP(INTEGER, VARCHAR)"
+          },
+          {
+            "name": "m_empty",
+            "type": "MAP(VARCHAR, INTEGER)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "k1": 1,
+              "k2": 2
+            },
+            {
+              "1": "one",
+              "2": null
+            },
+            {}
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT MAP {'k1': 1, 'k2': 2} AS m_str_int, MAP {1: 'one', 2: NULL} AS m_int_str, MAP {}::MAP(VARCHAR, INTEGER) AS m_empty"
+    },
+    {
+      "case": "enum_values",
+      "got": {
+        "columns": [
+          {
+            "name": "e1",
+            "type": "ENUM"
+          },
+          {
+            "name": "e2",
+            "type": "ENUM"
+          },
+          {
+            "name": "e_null",
+            "type": "ENUM"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "ok",
+            "happy",
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'ok'::ENUM('sad', 'ok', 'happy') AS e1, 'happy'::ENUM('sad', 'ok', 'happy') AS e2, NULL::ENUM('sad', 'ok', 'happy') AS e_null"
+    },
+    {
+      "case": "typed_nulls",
+      "got": {
+        "columns": [
+          {
+            "name": "n_i1",
+            "type": "TINYINT"
+          },
+          {
+            "name": "n_i2",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "n_i4",
+            "type": "INTEGER"
+          },
+          {
+            "name": "n_i8",
+            "type": "BIGINT"
+          },
+          {
+            "name": "n_h",
+            "type": "HUGEINT"
+          },
+          {
+            "name": "n_dec",
+            "type": "DECIMAL(38,8)"
+          },
+          {
+            "name": "n_f4",
+            "type": "FLOAT"
+          },
+          {
+            "name": "n_f8",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "n_bool",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "n_text",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "n_blob",
+            "type": "BLOB"
+          },
+          {
+            "name": "n_date",
+            "type": "DATE"
+          },
+          {
+            "name": "n_time",
+            "type": "TIME"
+          },
+          {
+            "name": "n_ts",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "n_tsns",
+            "type": "TIMESTAMP_NS"
+          },
+          {
+            "name": "n_tstz",
+            "type": "TIMESTAMPTZ"
+          },
+          {
+            "name": "n_iv",
+            "type": "INTERVAL"
+          },
+          {
+            "name": "n_uuid",
+            "type": "UUID"
+          },
+          {
+            "name": "n_list",
+            "type": "INTEGER[]"
+          },
+          {
+            "name": "n_struct",
+            "type": "STRUCT(\"a\" INTEGER)"
+          },
+          {
+            "name": "n_map",
+            "type": "MAP(VARCHAR, INTEGER)"
+          },
+          {
+            "name": "n_enum",
+            "type": "ENUM"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT NULL::TINYINT AS n_i1, NULL::SMALLINT AS n_i2, NULL::INTEGER AS n_i4, NULL::BIGINT AS n_i8, NULL::HUGEINT AS n_h, NULL::DECIMAL(38,8) AS n_dec, NULL::FLOAT AS n_f4, NULL::DOUBLE AS n_f8, NULL::BOOLEAN AS n_bool, NULL::VARCHAR AS n_text, NULL::BLOB AS n_blob, NULL::DATE AS n_date, NULL::TIME AS n_time, NULL::TIMESTAMP AS n_ts, NULL::TIMESTAMP_NS AS n_tsns, NULL::TIMESTAMPTZ AS n_tstz, NULL::INTERVAL AS n_iv, NULL::UUID AS n_uuid, NULL::INTEGER[] AS n_list, NULL::STRUCT(a INT) AS n_struct, NULL::MAP(VARCHAR, INT) AS n_map, NULL::ENUM('a', 'b') AS n_enum"
+    },
+    {
+      "case": "zero_rows",
+      "got": {
+        "columns": [
+          {
+            "name": "a",
+            "type": "INTEGER"
+          },
+          {
+            "name": "b",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 0,
+        "rows": [],
+        "truncated": false
+      },
+      "sql": "SELECT 1::INTEGER AS a, 'x'::VARCHAR AS b WHERE false"
+    },
+    {
+      "case": "duplicate_column_names",
+      "got": {
+        "columns": [
+          {
+            "name": "x",
+            "type": "INTEGER"
+          },
+          {
+            "name": "x",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "x",
+            "type": "BOOLEAN"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            1,
+            "two",
+            true
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 1::INTEGER AS x, 'two'::VARCHAR AS x, true AS x"
+    },
+    {
+      "case": "multi_row",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER"
+          },
+          {
+            "name": "label",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            1,
+            "row-1"
+          ],
+          [
+            2,
+            "row-2"
+          ],
+          [
+            3,
+            "row-3"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "WITH nums(g) AS (VALUES (1), (2), (3)) SELECT g AS id, ('row-' || CAST(g AS VARCHAR)) AS label FROM nums ORDER BY g"
+    },
+    {
+      "args": [
+        "hello 'world'"
+      ],
+      "case": "arg_string",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "hello 'world'"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::VARCHAR AS v"
+    },
+    {
+      "args": [
+        42
+      ],
+      "case": "arg_int",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "BIGINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            42
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::BIGINT AS v"
+    },
+    {
+      "args": [
+        3.125
+      ],
+      "case": "arg_float",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            3.125
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::DOUBLE AS v"
+    },
+    {
+      "args": [
+        true
+      ],
+      "case": "arg_bool",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "BOOLEAN"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            true
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::BOOLEAN AS v"
+    },
+    {
+      "args": [
+        null
+      ],
+      "case": "arg_null",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::VARCHAR AS v"
+    },
+    {
+      "args": [
+        "abc",
+        7,
+        2.5,
+        false,
+        null
+      ],
+      "case": "arg_mixed_all",
+      "got": {
+        "columns": [
+          {
+            "name": "s",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "i",
+            "type": "INTEGER"
+          },
+          {
+            "name": "f",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "b",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "n",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "abc",
+            7,
+            2.5,
+            false,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::VARCHAR AS s, $2::INTEGER AS i, $3::DOUBLE AS f, $4::BOOLEAN AS b, $5::VARCHAR AS n"
+    },
+    {
+      "args": [
+        2,
+        4
+      ],
+      "case": "arg_in_where",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "WITH nums(g) AS (VALUES (1), (2), (3), (4), (5)) SELECT g AS id FROM nums WHERE g >= $1::INTEGER AND g <= $2::INTEGER ORDER BY g"
+    }
+  ]
+}

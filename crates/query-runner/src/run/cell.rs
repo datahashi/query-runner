@@ -36,6 +36,19 @@ pub(crate) fn number_text(text: &str) -> Result<Value, RunError> {
         .map_err(|_| malformed("number"))
 }
 
+/// A decimal `unscaled` × 10^−`scale`, written with its scale.
+pub(crate) fn decimal(unscaled: i128, scale: u32) -> Result<Value, RunError> {
+    let digits = unscaled.unsigned_abs().to_string();
+    let sign = if unscaled < 0 { "-" } else { "" };
+    let scale = scale as usize;
+    if scale == 0 {
+        return number_text(&format!("{sign}{digits}"));
+    }
+    let digits = format!("{digits:0>width$}", width = scale + 1);
+    let (whole, fraction) = digits.split_at(digits.len() - scale);
+    number_text(&format!("{sign}{whole}.{fraction}"))
+}
+
 /// A float; non-finite values, which JSON numbers cannot hold, are strings.
 pub(crate) fn float(value: f64) -> Result<Value, RunError> {
     if value.is_nan() {
@@ -208,6 +221,13 @@ mod tests {
             time_with_offset(0, 0),
             Value::String("00:00:00+00:00".into())
         );
+    }
+
+    #[test]
+    fn decimals_keep_their_scale() {
+        assert_eq!(decimal(12_345, 2).unwrap().to_string(), "123.45");
+        assert_eq!(decimal(-5, 3).unwrap().to_string(), "-0.005");
+        assert_eq!(decimal(0, 2).unwrap().to_string(), "0.00");
     }
 
     #[test]

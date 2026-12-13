@@ -1,0 +1,1376 @@
+{
+  "cases": [
+    {
+      "case": "int2_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i2",
+            "type": "int2"
+          },
+          {
+            "name": "zero_i2",
+            "type": "int2"
+          },
+          {
+            "name": "max_i2",
+            "type": "int2"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -32768,
+            0,
+            32767
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-32768)::int2 AS min_i2, 0::int2 AS zero_i2, 32767::int2 AS max_i2"
+    },
+    {
+      "case": "int4_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i4",
+            "type": "int4"
+          },
+          {
+            "name": "val_i4",
+            "type": "int4"
+          },
+          {
+            "name": "max_i4",
+            "type": "int4"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -2147483648,
+            42,
+            2147483647
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-2147483648)::int4 AS min_i4, 42::int4 AS val_i4, 2147483647::int4 AS max_i4"
+    },
+    {
+      "case": "int8_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "min_i8",
+            "type": "int8"
+          },
+          {
+            "name": "zero_i8",
+            "type": "int8"
+          },
+          {
+            "name": "max_i8",
+            "type": "int8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -9223372036854775808,
+            0,
+            9223372036854775807
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT (-9223372036854775808)::int8 AS min_i8, 0::int8 AS zero_i8, 9223372036854775807::int8 AS max_i8"
+    },
+    {
+      "case": "numeric_standard",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "numeric"
+          },
+          {
+            "name": "pos",
+            "type": "numeric"
+          },
+          {
+            "name": "neg",
+            "type": "numeric"
+          },
+          {
+            "name": "scale2",
+            "type": "numeric"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            123.45,
+            -9876.54321,
+            100.00
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0::numeric AS z, 123.45::numeric AS pos, (-9876.54321)::numeric AS neg, 100.00::numeric(10,2) AS scale2"
+    },
+    {
+      "case": "numeric_big",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "huge",
+            "type": "numeric"
+          },
+          {
+            "name": "tiny",
+            "type": "numeric"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            123456789012345678901234567890.123456789,
+            0.00000000012345
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 123456789012345678901234567890.123456789::numeric AS huge, 0.00000000012345::numeric AS tiny"
+    },
+    {
+      "case": "numeric_nan",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "n",
+            "type": "numeric"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "NaN"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'NaN'::numeric AS n"
+    },
+    {
+      "case": "numeric_infinity",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "pos_inf",
+            "type": "numeric"
+          },
+          {
+            "name": "neg_inf",
+            "type": "numeric"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "Infinity",
+            "-Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'Infinity'::numeric AS pos_inf, '-Infinity'::numeric AS neg_inf"
+    },
+    {
+      "case": "float4_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "float4"
+          },
+          {
+            "name": "pos",
+            "type": "float4"
+          },
+          {
+            "name": "neg",
+            "type": "float4"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            1.5,
+            -3.25
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0.0::float4 AS z, 1.5::float4 AS pos, (-3.25)::float4 AS neg"
+    },
+    {
+      "case": "float8_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "z",
+            "type": "float8"
+          },
+          {
+            "name": "pi",
+            "type": "float8"
+          },
+          {
+            "name": "neg_sci",
+            "type": "float8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            3.141592653589793,
+            -12500000000
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 0.0::float8 AS z, 3.141592653589793::float8 AS pi, (-1.25e10)::float8 AS neg_sci"
+    },
+    {
+      "case": "float4_infinity",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "inf4",
+            "type": "float4"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'Infinity'::float4 AS inf4"
+    },
+    {
+      "case": "float8_infinity",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "inf8",
+            "type": "float8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'Infinity'::float8 AS inf8"
+    },
+    {
+      "case": "float8_neg_infinity",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "ninf8",
+            "type": "float8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "-Infinity"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '-Infinity'::float8 AS ninf8"
+    },
+    {
+      "case": "float8_nan",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "nan8",
+            "type": "float8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "NaN"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 'NaN'::float8 AS nan8"
+    },
+    {
+      "case": "bool_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "t",
+            "type": "bool"
+          },
+          {
+            "name": "f",
+            "type": "bool"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            true,
+            false
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT true AS t, false AS f"
+    },
+    {
+      "case": "text_and_varchar",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "empty_t",
+            "type": "text"
+          },
+          {
+            "name": "t",
+            "type": "text"
+          },
+          {
+            "name": "v",
+            "type": "varchar"
+          },
+          {
+            "name": "c",
+            "type": "bpchar"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "",
+            "hello world",
+            "café 🚀",
+            "ab  "
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ''::text AS empty_t, 'hello world'::text AS t, 'café 🚀'::varchar(20) AS v, 'ab'::char(4) AS c"
+    },
+    {
+      "case": "bytea_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "empty_b",
+            "type": "bytea"
+          },
+          {
+            "name": "raw_b",
+            "type": "bytea"
+          },
+          {
+            "name": "hello_b",
+            "type": "bytea"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "",
+            "AAEC/w==",
+            "aGVsbG8="
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ''::bytea AS empty_b, '\\x000102ff'::bytea AS raw_b, decode('68656c6c6f', 'hex') AS hello_b"
+    },
+    {
+      "case": "date_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "d1",
+            "type": "date"
+          },
+          {
+            "name": "epoch_d",
+            "type": "date"
+          },
+          {
+            "name": "d2",
+            "type": "date"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T00:00:00Z",
+            "1970-01-01T00:00:00Z",
+            "1999-12-31T00:00:00Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT DATE '2026-08-15' AS d1, DATE '1970-01-01' AS epoch_d, DATE '1999-12-31' AS d2"
+    },
+    {
+      "case": "time_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "midnight",
+            "type": "time"
+          },
+          {
+            "name": "afternoon",
+            "type": "time"
+          },
+          {
+            "name": "micros",
+            "type": "time"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "00:00:00",
+            "13:45:30",
+            "23:59:59.123456"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIME '00:00:00' AS midnight, TIME '13:45:30' AS afternoon, TIME '23:59:59.123456' AS micros"
+    },
+    {
+      "case": "timetz_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "tz_utc",
+            "type": "timetz"
+          },
+          {
+            "name": "tz_off",
+            "type": "timetz"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "13:45:30+00:00",
+            "13:45:30.5+02:30"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMETZ '13:45:30+00' AS tz_utc, TIMETZ '13:45:30.5+02:30' AS tz_off"
+    },
+    {
+      "case": "timestamp_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "ts1",
+            "type": "timestamp"
+          },
+          {
+            "name": "ts_micro",
+            "type": "timestamp"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789012Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMP '2026-08-15 12:00:00' AS ts1, TIMESTAMP '2026-08-15 12:34:56.789012' AS ts_micro"
+    },
+    {
+      "case": "timestamptz_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "tstz1",
+            "type": "timestamptz"
+          },
+          {
+            "name": "tstz_off",
+            "type": "timestamptz"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:30:00.25Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT TIMESTAMPTZ '2026-08-15 12:00:00+00' AS tstz1, TIMESTAMPTZ '2026-08-15 14:30:00.25+02' AS tstz_off"
+    },
+    {
+      "case": "interval_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "zero_iv",
+            "type": "interval"
+          },
+          {
+            "name": "full_iv",
+            "type": "interval"
+          },
+          {
+            "name": "neg_iv",
+            "type": "interval"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "PT0S",
+            "P1Y2M3DT4H5M6.789S",
+            "P-5DT3H"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT INTERVAL '0 seconds' AS zero_iv, INTERVAL '1 year 2 mons 3 days 04:05:06.789' AS full_iv, INTERVAL '-5 days 3 hours' AS neg_iv"
+    },
+    {
+      "case": "uuid_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "u1",
+            "type": "uuid"
+          },
+          {
+            "name": "u_zero",
+            "type": "uuid"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "550e8400-e29b-41d4-a716-446655440000",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '550e8400-e29b-41d4-a716-446655440000'::uuid AS u1, '00000000-0000-0000-0000-000000000000'::uuid AS u_zero"
+    },
+    {
+      "case": "json_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "j_obj",
+            "type": "json"
+          },
+          {
+            "name": "j_arr",
+            "type": "json"
+          },
+          {
+            "name": "j_str",
+            "type": "json"
+          },
+          {
+            "name": "j_num",
+            "type": "json"
+          },
+          {
+            "name": "j_null",
+            "type": "json"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "a": 1,
+              "b": [
+                true,
+                null,
+                "x"
+              ]
+            },
+            [
+              1,
+              2,
+              3
+            ],
+            "hi",
+            42,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '{\"a\":1,\"b\":[true,null,\"x\"]}'::json AS j_obj, '[1,2,3]'::json AS j_arr, '\"hi\"'::json AS j_str, '42'::json AS j_num, 'null'::json AS j_null"
+    },
+    {
+      "case": "jsonb_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "jb_obj",
+            "type": "jsonb"
+          },
+          {
+            "name": "jb_arr",
+            "type": "jsonb"
+          },
+          {
+            "name": "jb_str",
+            "type": "jsonb"
+          },
+          {
+            "name": "jb_bool",
+            "type": "jsonb"
+          },
+          {
+            "name": "jb_null",
+            "type": "jsonb"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "a": 1,
+              "b": [
+                true,
+                null,
+                "x"
+              ]
+            },
+            [
+              1,
+              2,
+              3
+            ],
+            "hi",
+            true,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '{\"a\":1,\"b\":[true,null,\"x\"]}'::jsonb AS jb_obj, '[1,2,3]'::jsonb AS jb_arr, '\"hi\"'::jsonb AS jb_str, 'true'::jsonb AS jb_bool, 'null'::jsonb AS jb_null"
+    },
+    {
+      "case": "int_arrays",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "i4_arr",
+            "type": "int4[]"
+          },
+          {
+            "name": "i4_nulls",
+            "type": "int4[]"
+          },
+          {
+            "name": "i4_empty",
+            "type": "int4[]"
+          },
+          {
+            "name": "i8_arr",
+            "type": "int8[]"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              10,
+              null,
+              30
+            ],
+            [],
+            [
+              1,
+              9007199254740993
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ARRAY[1, 2, 3]::int4[] AS i4_arr, ARRAY[10, NULL, 30]::int4[] AS i4_nulls, ARRAY[]::int4[] AS i4_empty, ARRAY[1, 9007199254740993]::int8[] AS i8_arr"
+    },
+    {
+      "case": "text_arrays",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "t_arr",
+            "type": "text[]"
+          },
+          {
+            "name": "t_nulls",
+            "type": "text[]"
+          },
+          {
+            "name": "t_empty",
+            "type": "text[]"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              "a",
+              "b,c",
+              "d\"e",
+              ""
+            ],
+            [
+              "x",
+              null,
+              "y"
+            ],
+            []
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ARRAY['a', 'b,c', 'd\"e', '']::text[] AS t_arr, ARRAY['x', NULL, 'y']::text[] AS t_nulls, ARRAY[]::text[] AS t_empty"
+    },
+    {
+      "case": "inet_values",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v4_host",
+            "type": "inet"
+          },
+          {
+            "name": "v4_net",
+            "type": "inet"
+          },
+          {
+            "name": "v6_host",
+            "type": "inet"
+          },
+          {
+            "name": "v6_net",
+            "type": "inet"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "192.0.2.1",
+            "192.0.2.0/24",
+            "2001:db8::1",
+            "2001:db8::/32"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '192.0.2.1'::inet AS v4_host, '192.0.2.0/24'::inet AS v4_net, '2001:db8::1'::inet AS v6_host, '2001:db8::/32'::inet AS v6_net"
+    },
+    {
+      "case": "typed_nulls",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "n_i2",
+            "type": "int2"
+          },
+          {
+            "name": "n_i4",
+            "type": "int4"
+          },
+          {
+            "name": "n_i8",
+            "type": "int8"
+          },
+          {
+            "name": "n_num",
+            "type": "numeric"
+          },
+          {
+            "name": "n_f8",
+            "type": "float8"
+          },
+          {
+            "name": "n_bool",
+            "type": "bool"
+          },
+          {
+            "name": "n_text",
+            "type": "text"
+          },
+          {
+            "name": "n_bytea",
+            "type": "bytea"
+          },
+          {
+            "name": "n_date",
+            "type": "date"
+          },
+          {
+            "name": "n_time",
+            "type": "time"
+          },
+          {
+            "name": "n_ts",
+            "type": "timestamp"
+          },
+          {
+            "name": "n_tstz",
+            "type": "timestamptz"
+          },
+          {
+            "name": "n_iv",
+            "type": "interval"
+          },
+          {
+            "name": "n_uuid",
+            "type": "uuid"
+          },
+          {
+            "name": "n_json",
+            "type": "json"
+          },
+          {
+            "name": "n_jsonb",
+            "type": "jsonb"
+          },
+          {
+            "name": "n_iarr",
+            "type": "int4[]"
+          },
+          {
+            "name": "n_tarr",
+            "type": "text[]"
+          },
+          {
+            "name": "n_inet",
+            "type": "inet"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT NULL::int2 AS n_i2, NULL::int4 AS n_i4, NULL::int8 AS n_i8, NULL::numeric AS n_num, NULL::float8 AS n_f8, NULL::bool AS n_bool, NULL::text AS n_text, NULL::bytea AS n_bytea, NULL::date AS n_date, NULL::time AS n_time, NULL::timestamp AS n_ts, NULL::timestamptz AS n_tstz, NULL::interval AS n_iv, NULL::uuid AS n_uuid, NULL::json AS n_json, NULL::jsonb AS n_jsonb, NULL::int4[] AS n_iarr, NULL::text[] AS n_tarr, NULL::inet AS n_inet"
+    },
+    {
+      "case": "zero_rows",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "a",
+            "type": "int4"
+          },
+          {
+            "name": "b",
+            "type": "text"
+          }
+        ],
+        "row_count": 0,
+        "rows": [],
+        "truncated": false
+      },
+      "sql": "SELECT 1::int4 AS a, 'x'::text AS b WHERE false"
+    },
+    {
+      "case": "duplicate_column_names",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "x",
+            "type": "int4"
+          },
+          {
+            "name": "x",
+            "type": "text"
+          },
+          {
+            "name": "x",
+            "type": "bool"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            1,
+            "two",
+            true
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 1::int4 AS x, 'two'::text AS x, true AS x"
+    },
+    {
+      "case": "multi_row",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          },
+          {
+            "name": "label",
+            "type": "text"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            1,
+            "row-1"
+          ],
+          [
+            2,
+            "row-2"
+          ],
+          [
+            3,
+            "row-3"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "WITH nums(g) AS (VALUES (1), (2), (3)) SELECT g AS id, ('row-' || g::text) AS label FROM nums ORDER BY g"
+    },
+    {
+      "args": [
+        "hello 'world'"
+      ],
+      "case": "arg_string",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "text"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "hello 'world'"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::text AS v"
+    },
+    {
+      "args": [
+        42
+      ],
+      "case": "arg_int",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "int8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            42
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::int8 AS v"
+    },
+    {
+      "args": [
+        3.125
+      ],
+      "case": "arg_float",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "float8"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            3.125
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::float8 AS v"
+    },
+    {
+      "args": [
+        true
+      ],
+      "case": "arg_bool",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "bool"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            true
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::bool AS v"
+    },
+    {
+      "args": [
+        null
+      ],
+      "case": "arg_null",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "text"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::text AS v"
+    },
+    {
+      "args": [
+        "abc",
+        7,
+        2.5,
+        false,
+        null
+      ],
+      "case": "arg_mixed_all",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "s",
+            "type": "text"
+          },
+          {
+            "name": "i",
+            "type": "int4"
+          },
+          {
+            "name": "f",
+            "type": "float8"
+          },
+          {
+            "name": "b",
+            "type": "bool"
+          },
+          {
+            "name": "n",
+            "type": "text"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "abc",
+            7,
+            2.5,
+            false,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::text AS s, $2::int4 AS i, $3::float8 AS f, $4::bool AS b, $5::text AS n"
+    },
+    {
+      "args": [
+        2,
+        4
+      ],
+      "case": "arg_in_where",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "WITH nums(g) AS (VALUES (1), (2), (3), (4), (5)) SELECT g AS id FROM nums WHERE g >= $1::int4 AND g <= $2::int4 ORDER BY g"
+    },
+    {
+      "args": [
+        {
+          "k": "v",
+          "n": 1
+        },
+        [
+          1,
+          "two",
+          true
+        ]
+      ],
+      "case": "arg_json_object_and_array",
+      "engine": "postgresql",
+      "got": {
+        "columns": [
+          {
+            "name": "obj",
+            "type": "jsonb"
+          },
+          {
+            "name": "arr",
+            "type": "jsonb"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "k": "v",
+              "n": 1
+            },
+            [
+              1,
+              "two",
+              true
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::jsonb AS obj, $2::jsonb AS arr"
+    },
+    {
+      "case": "redshift_basic_types",
+      "engine": "redshift",
+      "got": {
+        "columns": [
+          {
+            "name": "i",
+            "type": "int4"
+          },
+          {
+            "name": "s",
+            "type": "text"
+          },
+          {
+            "name": "b",
+            "type": "bool"
+          },
+          {
+            "name": "num",
+            "type": "numeric"
+          },
+          {
+            "name": "d",
+            "type": "date"
+          },
+          {
+            "name": "bin",
+            "type": "bytea"
+          },
+          {
+            "name": "u",
+            "type": "uuid"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            42,
+            "hello",
+            true,
+            12.34,
+            "2026-08-15T00:00:00Z",
+            "3q2+7w==",
+            "550e8400-e29b-41d4-a716-446655440000"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 42::int4 AS i, 'hello'::text AS s, true AS b, 12.34::numeric AS num, DATE '2026-08-15' AS d, '\\xdeadbeef'::bytea AS bin, '550e8400-e29b-41d4-a716-446655440000'::uuid AS u"
+    },
+    {
+      "args": [
+        "O'Reilly \\ test",
+        99,
+        1.25,
+        true,
+        null
+      ],
+      "case": "redshift_args_inlined",
+      "engine": "redshift",
+      "got": {
+        "columns": [
+          {
+            "name": "s",
+            "type": "text"
+          },
+          {
+            "name": "i",
+            "type": "int4"
+          },
+          {
+            "name": "f",
+            "type": "float8"
+          },
+          {
+            "name": "b",
+            "type": "bool"
+          },
+          {
+            "name": "n",
+            "type": "text"
+          },
+          {
+            "name": "literal_dollar",
+            "type": "text"
+          },
+          {
+            "name": "repeated",
+            "type": "text"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "O'Reilly \\ test",
+            99,
+            1.25,
+            true,
+            null,
+            "$1",
+            "O'Reilly \\ test"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT $1::text AS s, $2::int4 AS i, $3::float8 AS f, $4::bool AS b, $5::text AS n, '$1' AS literal_dollar, $1::text AS repeated"
+    }
+  ]
+}

@@ -686,6 +686,22 @@ fn text_array_nested_past_postgres_six_dimensions_is_refused() {
     query_runner::run::decode_pg_text(1007, &six).expect("six dimensions decode");
 }
 
+#[test]
+fn parsed_warehouse_dsns_never_print_their_password() {
+    let sqlserver = query_runner::run::parse_sqlserver_dsn(
+        "sqlserver://sa:hunter2-secret@db.example:1433?database=sales",
+    )
+    .expect("sqlserver dsn");
+    let clickhouse = query_runner::run::translate_clickhouse_dsn(
+        "clickhouse://default:hunter2-secret@ch.example:9000/sales",
+    )
+    .expect("clickhouse dsn");
+    for printed in [format!("{sqlserver:?}"), format!("{clickhouse:?}")] {
+        assert!(!printed.contains("hunter2-secret"), "{printed}");
+        assert!(printed.contains("[REDACTED]"), "{printed}");
+    }
+}
+
 /// Hosted warehouses such as Neon put `channel_binding=require` in their DSN.
 /// The TLS stream must hand the server certificate's hash to SCRAM, or the
 /// login fails before any query runs. Needs a Postgres with TLS on

@@ -1,0 +1,696 @@
+{
+  "cases": [
+    {
+      "case": "int8_int16_int32_int64",
+      "got": {
+        "columns": [
+          {
+            "name": "i8_min",
+            "type": "Int8"
+          },
+          {
+            "name": "i8_max",
+            "type": "Int8"
+          },
+          {
+            "name": "i16_min",
+            "type": "Int16"
+          },
+          {
+            "name": "i32_min",
+            "type": "Int32"
+          },
+          {
+            "name": "i64_min",
+            "type": "Int64"
+          },
+          {
+            "name": "i64_max",
+            "type": "Int64"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -128,
+            127,
+            -32768,
+            -2147483648,
+            -9223372036854775808,
+            9223372036854775807
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toInt8(-128) AS i8_min, toInt8(127) AS i8_max, toInt16(-32768) AS i16_min, toInt32(-2147483648) AS i32_min, toInt64(-9223372036854775808) AS i64_min, toInt64(9223372036854775807) AS i64_max"
+    },
+    {
+      "case": "int128_int256",
+      "got": {
+        "columns": [
+          {
+            "name": "i128_min",
+            "type": "Int128"
+          },
+          {
+            "name": "i128_max",
+            "type": "Int128"
+          },
+          {
+            "name": "i256_min",
+            "type": "Int256"
+          },
+          {
+            "name": "i256_max",
+            "type": "Int256"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -170141183460469231731687303715884105728,
+            170141183460469231731687303715884105727,
+            -57896044618658097711785492504343953926634992332820282019728792003956564819968,
+            57896044618658097711785492504343953926634992332820282019728792003956564819967
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toInt128('-170141183460469231731687303715884105728') AS i128_min, toInt128('170141183460469231731687303715884105727') AS i128_max, toInt256('-57896044618658097711785492504343953926634992332820282019728792003956564819968') AS i256_min, toInt256('57896044618658097711785492504343953926634992332820282019728792003956564819967') AS i256_max"
+    },
+    {
+      "case": "uint8_uint16_uint32_uint64",
+      "got": {
+        "columns": [
+          {
+            "name": "u8_max",
+            "type": "UInt8"
+          },
+          {
+            "name": "u16_max",
+            "type": "UInt16"
+          },
+          {
+            "name": "u32_max",
+            "type": "UInt32"
+          },
+          {
+            "name": "u64_zero",
+            "type": "UInt64"
+          },
+          {
+            "name": "u64_max",
+            "type": "UInt64"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            255,
+            65535,
+            4294967295,
+            0,
+            18446744073709551615
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toUInt8(255) AS u8_max, toUInt16(65535) AS u16_max, toUInt32(4294967295) AS u32_max, toUInt64(0) AS u64_zero, toUInt64('18446744073709551615') AS u64_max"
+    },
+    {
+      "case": "uint128_uint256",
+      "got": {
+        "columns": [
+          {
+            "name": "u128_max",
+            "type": "UInt128"
+          },
+          {
+            "name": "u256_max",
+            "type": "UInt256"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            340282366920938463463374607431768211455,
+            115792089237316195423570985008687907853269984665640564039457584007913129639935
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toUInt128('340282366920938463463374607431768211455') AS u128_max, toUInt256('115792089237316195423570985008687907853269984665640564039457584007913129639935') AS u256_max"
+    },
+    {
+      "case": "float32_float64",
+      "got": {
+        "columns": [
+          {
+            "name": "f32_z",
+            "type": "Float32"
+          },
+          {
+            "name": "f32_pos",
+            "type": "Float32"
+          },
+          {
+            "name": "f32_neg",
+            "type": "Float32"
+          },
+          {
+            "name": "f64_z",
+            "type": "Float64"
+          },
+          {
+            "name": "f64_pi",
+            "type": "Float64"
+          },
+          {
+            "name": "f64_sci",
+            "type": "Float64"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            0,
+            1.5,
+            -3.25,
+            0,
+            3.141592653589793,
+            -12500000000
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toFloat32(0) AS f32_z, toFloat32(1.5) AS f32_pos, toFloat32(-3.25) AS f32_neg, toFloat64(0) AS f64_z, toFloat64(3.141592653589793) AS f64_pi, toFloat64(-1.25e10) AS f64_sci"
+    },
+    {
+      "case": "decimal_values",
+      "got": {
+        "columns": [
+          {
+            "name": "d32",
+            "type": "Decimal(9, 2)"
+          },
+          {
+            "name": "d64",
+            "type": "Decimal(18, 5)"
+          },
+          {
+            "name": "d128",
+            "type": "Decimal(38, 6)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            123.45,
+            -9876.54321,
+            12345678901234567890.123456
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toDecimal32(123.45, 2) AS d32, toDecimal64(-9876.54321, 5) AS d64, toDecimal128('12345678901234567890.123456', 6) AS d128"
+    },
+    {
+      "case": "bool_values",
+      "got": {
+        "columns": [
+          {
+            "name": "t",
+            "type": "Bool"
+          },
+          {
+            "name": "f",
+            "type": "Bool"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            true,
+            false
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT true AS t, false AS f"
+    },
+    {
+      "case": "string_and_fixedstring",
+      "got": {
+        "columns": [
+          {
+            "name": "empty_s",
+            "type": "String"
+          },
+          {
+            "name": "s",
+            "type": "String"
+          },
+          {
+            "name": "utf8_s",
+            "type": "String"
+          },
+          {
+            "name": "fs_padded",
+            "type": "FixedString(4)"
+          },
+          {
+            "name": "fs_full",
+            "type": "FixedString(4)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "",
+            "hello world",
+            "café 🚀",
+            "ab\u0000\u0000",
+            "abcd"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT '' AS empty_s, 'hello world' AS s, 'café 🚀' AS utf8_s, toFixedString('ab', 4) AS fs_padded, toFixedString('abcd', 4) AS fs_full"
+    },
+    {
+      "case": "date_and_date32",
+      "got": {
+        "columns": [
+          {
+            "name": "d1",
+            "type": "Date"
+          },
+          {
+            "name": "d_epoch",
+            "type": "Date"
+          },
+          {
+            "name": "d32_pre",
+            "type": "Date32"
+          },
+          {
+            "name": "d32_post",
+            "type": "Date32"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T00:00:00Z",
+            "1970-01-01T00:00:00Z",
+            "1960-05-20T00:00:00Z",
+            "2026-08-15T00:00:00Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toDate('2026-08-15') AS d1, toDate('1970-01-01') AS d_epoch, toDate32('1960-05-20') AS d32_pre, toDate32('2026-08-15') AS d32_post"
+    },
+    {
+      "case": "datetime_and_datetime64",
+      "got": {
+        "columns": [
+          {
+            "name": "dt1",
+            "type": "DateTime('UTC')"
+          },
+          {
+            "name": "dt64_ms",
+            "type": "DateTime64(3, 'UTC')"
+          },
+          {
+            "name": "dt64_us",
+            "type": "DateTime64(6, 'UTC')"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789Z",
+            "2026-08-15T12:34:56.789012Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toDateTime('2026-08-15 12:00:00', 'UTC') AS dt1, toDateTime64('2026-08-15 12:34:56.789', 3, 'UTC') AS dt64_ms, toDateTime64('2026-08-15 12:34:56.789012', 6, 'UTC') AS dt64_us"
+    },
+    {
+      "case": "uuid_values",
+      "got": {
+        "columns": [
+          {
+            "name": "u1",
+            "type": "UUID"
+          },
+          {
+            "name": "u_zero",
+            "type": "UUID"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "550e8400-e29b-41d4-a716-446655440000",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toUUID('550e8400-e29b-41d4-a716-446655440000') AS u1, toUUID('00000000-0000-0000-0000-000000000000') AS u_zero"
+    },
+    {
+      "case": "ip_values",
+      "got": {
+        "columns": [
+          {
+            "name": "v4",
+            "type": "IPv4"
+          },
+          {
+            "name": "v6",
+            "type": "IPv6"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "192.0.2.1",
+            "2001:db8::1"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toIPv4('192.0.2.1') AS v4, toIPv6('2001:db8::1') AS v6"
+    },
+    {
+      "case": "array_values",
+      "got": {
+        "columns": [
+          {
+            "name": "a_i32",
+            "type": "Array(Int32)"
+          },
+          {
+            "name": "a_str",
+            "type": "Array(String)"
+          },
+          {
+            "name": "a_empty",
+            "type": "Array(Int32)"
+          },
+          {
+            "name": "a_nullable",
+            "type": "Array(Nullable(Int32))"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              "a",
+              "b",
+              ""
+            ],
+            [],
+            [
+              10,
+              null,
+              30
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT [toInt32(1), toInt32(2), toInt32(3)] AS a_i32, ['a', 'b', ''] AS a_str, CAST([] AS Array(Int32)) AS a_empty, [CAST(10 AS Nullable(Int32)), NULL, CAST(30 AS Nullable(Int32))] AS a_nullable"
+    },
+    {
+      "case": "tuple_values",
+      "got": {
+        "columns": [
+          {
+            "name": "tup_unnamed",
+            "type": "Tuple(String, Int32, Bool)"
+          },
+          {
+            "name": "tup_named",
+            "type": "Tuple(name String, score Int32)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            [
+              "hello",
+              42,
+              true
+            ],
+            {
+              "name": "alice",
+              "score": 7
+            }
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT tuple('hello', toInt32(42), true) AS tup_unnamed, CAST(('alice', toInt32(7)) AS Tuple(name String, score Int32)) AS tup_named"
+    },
+    {
+      "case": "map_values",
+      "got": {
+        "columns": [
+          {
+            "name": "m_str_i32",
+            "type": "Map(String, Int32)"
+          },
+          {
+            "name": "m_empty",
+            "type": "Map(String, Int32)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            {
+              "a": 1,
+              "b": 2
+            },
+            {}
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT map('a', toInt32(1), 'b', toInt32(2)) AS m_str_i32, CAST(map() AS Map(String, Int32)) AS m_empty"
+    },
+    {
+      "case": "nullable_values",
+      "got": {
+        "columns": [
+          {
+            "name": "n_i32_val",
+            "type": "Nullable(Int32)"
+          },
+          {
+            "name": "n_i32_null",
+            "type": "Nullable(Int32)"
+          },
+          {
+            "name": "n_str_val",
+            "type": "Nullable(String)"
+          },
+          {
+            "name": "n_str_null",
+            "type": "Nullable(String)"
+          },
+          {
+            "name": "n_f64_null",
+            "type": "Nullable(Float64)"
+          },
+          {
+            "name": "n_date_null",
+            "type": "Nullable(Date)"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            42,
+            null,
+            "hi",
+            null,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT CAST(42 AS Nullable(Int32)) AS n_i32_val, CAST(NULL AS Nullable(Int32)) AS n_i32_null, CAST('hi' AS Nullable(String)) AS n_str_val, CAST(NULL AS Nullable(String)) AS n_str_null, CAST(NULL AS Nullable(Float64)) AS n_f64_null, CAST(NULL AS Nullable(Date)) AS n_date_null"
+    },
+    {
+      "case": "low_cardinality_values",
+      "got": {
+        "columns": [
+          {
+            "name": "lc_str",
+            "type": "LowCardinality(String)"
+          },
+          {
+            "name": "lc_n_val",
+            "type": "LowCardinality(Nullable(String))"
+          },
+          {
+            "name": "lc_n_null",
+            "type": "LowCardinality(Nullable(String))"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "west",
+            "east",
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toLowCardinality('west') AS lc_str, CAST('east' AS LowCardinality(Nullable(String))) AS lc_n_val, CAST(NULL AS LowCardinality(Nullable(String))) AS lc_n_null"
+    },
+    {
+      "case": "zero_rows",
+      "got": {
+        "columns": [
+          {
+            "name": "a",
+            "type": "Int32"
+          },
+          {
+            "name": "b",
+            "type": "String"
+          }
+        ],
+        "row_count": 0,
+        "rows": [],
+        "truncated": false
+      },
+      "sql": "SELECT toInt32(1) AS a, 'x' AS b WHERE 0"
+    },
+    {
+      "case": "duplicate_column_names",
+      "got": {
+        "error": "query_failed"
+      },
+      "sql": "SELECT toInt32(1) AS x, 'two' AS x, true AS x"
+    },
+    {
+      "case": "multi_row",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "Int64"
+          },
+          {
+            "name": "label",
+            "type": "String"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            1,
+            "row-1"
+          ],
+          [
+            2,
+            "row-2"
+          ],
+          [
+            3,
+            "row-3"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toInt64(number + 1) AS id, concat('row-', toString(number + 1)) AS label FROM numbers(3)"
+    },
+    {
+      "args": [
+        "hello 'world'",
+        42,
+        3.125,
+        true
+      ],
+      "case": "arg_values",
+      "got": {
+        "columns": [
+          {
+            "name": "s",
+            "type": "String"
+          },
+          {
+            "name": "i",
+            "type": "Int64"
+          },
+          {
+            "name": "f",
+            "type": "Float64"
+          },
+          {
+            "name": "b",
+            "type": "Bool"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "hello 'world'",
+            42,
+            3.125,
+            true
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT CAST(? AS String) AS s, CAST(? AS Int64) AS i, CAST(? AS Float64) AS f, CAST(? AS Bool) AS b"
+    },
+    {
+      "args": [
+        2,
+        4
+      ],
+      "case": "arg_in_where",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "Int64"
+          }
+        ],
+        "row_count": 3,
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT toInt64(number) AS id FROM numbers(5) WHERE number >= ? AND number <= ? ORDER BY number"
+    }
+  ]
+}

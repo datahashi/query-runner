@@ -1,0 +1,61 @@
+{
+  "about": "Stored file name -> the table the runner serves it as (feature file-sources: lower-case, runs outside [a-z0-9] to \"_\", a leading digit gets \"t_\"). The runner (query-runner run/duckdb) and the control plane (hashi-api files/file_store) both test against this list; hashi-cloud keeps a copy.",
+  "names": [
+    {
+      "file": "Orders.csv",
+      "table": "orders"
+    },
+    {
+      "file": "a-b.csv",
+      "table": "a_b"
+    },
+    {
+      "file": "a_b.csv",
+      "table": "a_b"
+    },
+    {
+      "file": "2024-sales.parquet",
+      "table": "t_2024_sales"
+    },
+    {
+      "file": "x.y.csv",
+      "table": "x_y"
+    },
+    {
+      "file": "UPPER.CSV",
+      "table": "upper"
+    },
+    {
+      "file": "a--b__c.csv",
+      "table": "a_b_c"
+    },
+    {
+      "file": "-lead.csv",
+      "table": "_lead"
+    },
+    {
+      "file": "trail-.csv",
+      "table": "trail_"
+    },
+    {
+      "file": "_x.csv",
+      "table": "_x"
+    },
+    {
+      "file": "data.tar.parquet",
+      "table": "data_tar"
+    },
+    {
+      "file": "noext",
+      "table": "noext"
+    },
+    {
+      "file": "9.csv",
+      "table": "t_9"
+    },
+    {
+      "file": "sales_Q1-2024_Sheet-1.csv",
+      "table": "sales_q1_2024_sheet_1"
+    }
+  ]
+}

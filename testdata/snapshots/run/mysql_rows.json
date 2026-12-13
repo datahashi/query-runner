@@ -1,0 +1,933 @@
+{
+  "cases": [
+    {
+      "case": "signed_ints",
+      "got": {
+        "columns": [
+          {
+            "name": "c_tinyint",
+            "type": "TINYINT"
+          },
+          {
+            "name": "c_smallint",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "c_mediumint",
+            "type": "MEDIUMINT"
+          },
+          {
+            "name": "c_int",
+            "type": "INT"
+          },
+          {
+            "name": "c_bigint",
+            "type": "BIGINT"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            -128,
+            -32768,
+            -8388608,
+            -2147483648,
+            -9223372036854775808
+          ],
+          [
+            127,
+            32767,
+            8388607,
+            2147483647,
+            9223372036854775807
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_tinyint, c_smallint, c_mediumint, c_int, c_bigint FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "unsigned_ints",
+      "got": {
+        "columns": [
+          {
+            "name": "c_utinyint",
+            "type": "UNSIGNED TINYINT"
+          },
+          {
+            "name": "c_usmallint",
+            "type": "UNSIGNED SMALLINT"
+          },
+          {
+            "name": "c_umediumint",
+            "type": "UNSIGNED MEDIUMINT"
+          },
+          {
+            "name": "c_uint",
+            "type": "UNSIGNED INT"
+          },
+          {
+            "name": "c_ubigint",
+            "type": "UNSIGNED BIGINT"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            255,
+            65535,
+            16777215,
+            4294967295,
+            18446744073709551615
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_utinyint, c_usmallint, c_umediumint, c_uint, c_ubigint FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "decimal_values",
+      "got": {
+        "columns": [
+          {
+            "name": "c_decimal",
+            "type": "DECIMAL"
+          },
+          {
+            "name": "c_decimal_big",
+            "type": "DECIMAL"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            -9876.543210,
+            1234567890123456789012345678.1234567890
+          ],
+          [
+            0.000000,
+            0.0000000000
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_decimal, c_decimal_big FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "float_double_values",
+      "got": {
+        "columns": [
+          {
+            "name": "c_float",
+            "type": "FLOAT"
+          },
+          {
+            "name": "c_double",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            1.5,
+            3.141592653589793
+          ],
+          [
+            -3.25,
+            -12500000000
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_float, c_double FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "bit_values",
+      "got": {
+        "columns": [
+          {
+            "name": "c_bit1",
+            "type": "BIT"
+          },
+          {
+            "name": "c_bit8",
+            "type": "BIT"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            1,
+            170
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_bit1, c_bit8 FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "date_datetime_timestamp",
+      "got": {
+        "columns": [
+          {
+            "name": "c_date",
+            "type": "DATE"
+          },
+          {
+            "name": "c_datetime",
+            "type": "DATETIME"
+          },
+          {
+            "name": "c_datetime6",
+            "type": "DATETIME"
+          },
+          {
+            "name": "c_timestamp",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "c_timestamp6",
+            "type": "TIMESTAMP"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            "2026-08-15T00:00:00Z",
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789012Z",
+            "2026-08-15T12:00:00Z",
+            "2026-08-15T12:34:56.789012Z"
+          ],
+          [
+            "1970-01-01T00:00:00Z",
+            "1970-01-01T00:00:00Z",
+            "1970-01-01T00:00:00Z",
+            "1970-01-02T00:00:00Z",
+            "1970-01-02T00:00:00.5Z"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_date, c_datetime, c_datetime6, c_timestamp, c_timestamp6 FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "time_and_year",
+      "got": {
+        "columns": [
+          {
+            "name": "c_time",
+            "type": "TIME"
+          },
+          {
+            "name": "c_time6",
+            "type": "TIME"
+          },
+          {
+            "name": "c_year",
+            "type": "YEAR"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            "13:45:30",
+            "23:59:59.123456",
+            2026
+          ],
+          [
+            "-05:15:00",
+            "00:00:00.000000",
+            1999
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_time, c_time6, c_year FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "char_varchar_text",
+      "got": {
+        "columns": [
+          {
+            "name": "c_char",
+            "type": "CHAR"
+          },
+          {
+            "name": "c_varchar",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "c_text",
+            "type": "TEXT"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            "ab",
+            "café 🚀",
+            "hello world"
+          ],
+          [
+            "",
+            "",
+            ""
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_char, c_varchar, c_text FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "binary_varbinary_blob",
+      "got": {
+        "columns": [
+          {
+            "name": "c_binary",
+            "type": "BINARY"
+          },
+          {
+            "name": "c_varbinary",
+            "type": "VARBINARY"
+          },
+          {
+            "name": "c_blob",
+            "type": "BLOB"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            "AAEC/w==",
+            "aGVsbG8=",
+            "3q2+7w=="
+          ],
+          [
+            "AAAAAA==",
+            "",
+            ""
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_binary, c_varbinary, c_blob FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "json_values",
+      "got": {
+        "columns": [
+          {
+            "name": "c_json",
+            "type": "JSON"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            {
+              "a": 1,
+              "b": [
+                true,
+                null,
+                "x"
+              ]
+            }
+          ],
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_json FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "json_scalars",
+      "got": {
+        "columns": [
+          {
+            "name": "j_str",
+            "type": "JSON"
+          },
+          {
+            "name": "j_num",
+            "type": "JSON"
+          },
+          {
+            "name": "j_bool",
+            "type": "JSON"
+          },
+          {
+            "name": "j_null",
+            "type": "JSON"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "hi",
+            42,
+            true,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT CAST('\"hi\"' AS JSON) AS j_str, CAST('42' AS JSON) AS j_num, CAST('true' AS JSON) AS j_bool, CAST('null' AS JSON) AS j_null"
+    },
+    {
+      "case": "enum_and_set",
+      "got": {
+        "columns": [
+          {
+            "name": "c_enum",
+            "type": "ENUM"
+          },
+          {
+            "name": "c_set",
+            "type": "SET"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          [
+            "medium",
+            "red,blue"
+          ],
+          [
+            "small",
+            ""
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_enum, c_set FROM qr_mysql_types WHERE id IN (1, 2) ORDER BY id"
+    },
+    {
+      "case": "typed_nulls_ints_and_nums",
+      "got": {
+        "columns": [
+          {
+            "name": "c_tinyint",
+            "type": "TINYINT"
+          },
+          {
+            "name": "c_smallint",
+            "type": "SMALLINT"
+          },
+          {
+            "name": "c_mediumint",
+            "type": "MEDIUMINT"
+          },
+          {
+            "name": "c_int",
+            "type": "INT"
+          },
+          {
+            "name": "c_bigint",
+            "type": "BIGINT"
+          },
+          {
+            "name": "c_utinyint",
+            "type": "UNSIGNED TINYINT"
+          },
+          {
+            "name": "c_ubigint",
+            "type": "UNSIGNED BIGINT"
+          },
+          {
+            "name": "c_decimal",
+            "type": "DECIMAL"
+          },
+          {
+            "name": "c_float",
+            "type": "FLOAT"
+          },
+          {
+            "name": "c_double",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "c_bit8",
+            "type": "BIT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_tinyint, c_smallint, c_mediumint, c_int, c_bigint, c_utinyint, c_ubigint, c_decimal, c_float, c_double, c_bit8 FROM qr_mysql_types WHERE id = 3"
+    },
+    {
+      "case": "typed_nulls_temporal_text_binary",
+      "got": {
+        "columns": [
+          {
+            "name": "c_date",
+            "type": "DATE"
+          },
+          {
+            "name": "c_datetime",
+            "type": "DATETIME"
+          },
+          {
+            "name": "c_timestamp",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "c_time",
+            "type": "TIME"
+          },
+          {
+            "name": "c_year",
+            "type": "YEAR"
+          },
+          {
+            "name": "c_char",
+            "type": "CHAR"
+          },
+          {
+            "name": "c_varchar",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "c_text",
+            "type": "TEXT"
+          },
+          {
+            "name": "c_binary",
+            "type": "BINARY"
+          },
+          {
+            "name": "c_varbinary",
+            "type": "VARBINARY"
+          },
+          {
+            "name": "c_blob",
+            "type": "BLOB"
+          },
+          {
+            "name": "c_json",
+            "type": "JSON"
+          },
+          {
+            "name": "c_enum",
+            "type": "ENUM"
+          },
+          {
+            "name": "c_set",
+            "type": "SET"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_date, c_datetime, c_timestamp, c_time, c_year, c_char, c_varchar, c_text, c_binary, c_varbinary, c_blob, c_json, c_enum, c_set FROM qr_mysql_types WHERE id = 3"
+    },
+    {
+      "case": "literal_expressions",
+      "got": {
+        "columns": [
+          {
+            "name": "one",
+            "type": "BIGINT"
+          },
+          {
+            "name": "neg",
+            "type": "BIGINT"
+          },
+          {
+            "name": "dec_lit",
+            "type": "DECIMAL"
+          },
+          {
+            "name": "str_lit",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "b_true",
+            "type": "BIGINT"
+          },
+          {
+            "name": "b_false",
+            "type": "BIGINT"
+          },
+          {
+            "name": "n_lit",
+            "type": "NULL"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            1,
+            -42,
+            123.45,
+            "hello",
+            1,
+            0,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 1 AS one, -42 AS neg, 123.45 AS dec_lit, 'hello' AS str_lit, TRUE AS b_true, FALSE AS b_false, NULL AS n_lit"
+    },
+    {
+      "case": "zero_rows",
+      "got": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT"
+          },
+          {
+            "name": "c_varchar",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 0,
+        "rows": [],
+        "truncated": false
+      },
+      "sql": "SELECT id, c_varchar FROM qr_mysql_types WHERE id = 999"
+    },
+    {
+      "case": "duplicate_column_names",
+      "got": {
+        "columns": [
+          {
+            "name": "x",
+            "type": "BIGINT"
+          },
+          {
+            "name": "x",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "x",
+            "type": "DECIMAL"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            1,
+            "two",
+            -9876.543210
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT 1 AS x, 'two' AS x, c_decimal AS x FROM qr_mysql_types WHERE id = 1"
+    },
+    {
+      "args": [
+        "hello 'world'"
+      ],
+      "case": "arg_string",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "hello 'world'"
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS v"
+    },
+    {
+      "args": [
+        42
+      ],
+      "case": "arg_int",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            42
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS v"
+    },
+    {
+      "args": [
+        3.125
+      ],
+      "case": "arg_float",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "DOUBLE"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            3.125
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS v"
+    },
+    {
+      "args": [
+        true
+      ],
+      "case": "arg_bool",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "BIGINT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS v"
+    },
+    {
+      "args": [
+        null
+      ],
+      "case": "arg_null",
+      "got": {
+        "columns": [
+          {
+            "name": "v",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS v"
+    },
+    {
+      "args": [
+        "abc",
+        7,
+        2.5,
+        false,
+        null
+      ],
+      "case": "arg_mixed_all",
+      "got": {
+        "columns": [
+          {
+            "name": "s",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "i",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "f",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "b",
+            "type": "BIGINT"
+          },
+          {
+            "name": "n",
+            "type": "VARCHAR"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            "abc",
+            7,
+            2.5,
+            0,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT ? AS s, ? AS i, ? AS f, ? AS b, ? AS n"
+    },
+    {
+      "args": [
+        1
+      ],
+      "case": "arg_table_filter_binary_protocol",
+      "got": {
+        "columns": [
+          {
+            "name": "c_tinyint",
+            "type": "TINYINT"
+          },
+          {
+            "name": "c_bigint",
+            "type": "BIGINT"
+          },
+          {
+            "name": "c_ubigint",
+            "type": "UNSIGNED BIGINT"
+          },
+          {
+            "name": "c_decimal",
+            "type": "DECIMAL"
+          },
+          {
+            "name": "c_float",
+            "type": "FLOAT"
+          },
+          {
+            "name": "c_double",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "c_date",
+            "type": "DATE"
+          },
+          {
+            "name": "c_datetime",
+            "type": "DATETIME"
+          },
+          {
+            "name": "c_time",
+            "type": "TIME"
+          },
+          {
+            "name": "c_year",
+            "type": "YEAR"
+          },
+          {
+            "name": "c_varchar",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "c_blob",
+            "type": "BLOB"
+          },
+          {
+            "name": "c_json",
+            "type": "JSON"
+          },
+          {
+            "name": "c_enum",
+            "type": "ENUM"
+          },
+          {
+            "name": "c_set",
+            "type": "SET"
+          },
+          {
+            "name": "c_bit8",
+            "type": "BIT"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          [
+            -128,
+            -9223372036854775808,
+            0,
+            -9876.543210,
+            1.5,
+            3.141592653589793,
+            "2026-08-15T00:00:00Z",
+            "2026-08-15T12:00:00Z",
+            "13:45:30",
+            2026,
+            "café 🚀",
+            "3q2+7w==",
+            {
+              "a": 1,
+              "b": [
+                true,
+                null,
+                "x"
+              ]
+            },
+            "medium",
+            "red,blue",
+            170
+          ]
+        ],
+        "truncated": false
+      },
+      "sql": "SELECT c_tinyint, c_bigint, c_ubigint, c_decimal, c_float, c_double, c_date, c_datetime, c_time, c_year, c_varchar, c_blob, c_json, c_enum, c_set, c_bit8 FROM qr_mysql_types WHERE id = ?"
+    }
+  ]
+}

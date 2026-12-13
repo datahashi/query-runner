@@ -22,4 +22,8 @@ mod pg_query_spike;
 mod policy;
 mod policy_cases;
 mod policy_spec;
+mod rows_cases;
 mod run;
+mod run_drivers;
+mod run_drivers_live;
+mod run_duckdb;
