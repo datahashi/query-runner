@@ -1,0 +1,251 @@
+{
+  "cases": [
+    {
+      "name": "snowflake_statement_error",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "001003 (42000): SQL compilation error: syntax error line 1 at position 7 unexpected 'FORM'.",
+            "sqlstate": "42000"
+          }
+        }
+      ]
+    },
+    {
+      "name": "snowflake_connection_error",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "390114 (08001): Authentication token has expired.",
+            "sqlstate": "08001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "snowflake_statement_timeout",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "000630 (57014): Statement reached its statement or warehouse timeout of 10 second(s) and was canceled.",
+            "sqlstate": "57014"
+          }
+        }
+      ]
+    },
+    {
+      "name": "databricks_statement_error",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `sales` cannot be found.",
+            "sqlstate": "42P01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bigquery_statement_error",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "googleapi: Error 400: Syntax error: Unexpected identifier \"FORM\" at [1:10], invalidQuery",
+            "reason": "invalidQuery"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bigquery_quota_error",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "googleapi: Error 403: Exceeded rate limits, rateLimitExceeded",
+            "reason": "rateLimitExceeded"
+          }
+        }
+      ]
+    },
+    {
+      "name": "driver_error_without_code",
+      "lines": [
+        {
+          "error": {
+            "class": "driver",
+            "detail": "read tcp: connection reset by peer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "snowflake_numbers",
+      "lines": [
+        {
+          "columns": [
+            {
+              "name": "n",
+              "type": "FIXED"
+            },
+            {
+              "name": "big",
+              "type": "FIXED"
+            },
+            {
+              "name": "zero_scale",
+              "type": "FIXED"
+            },
+            {
+              "name": "ratio",
+              "type": "REAL"
+            },
+            {
+              "name": "tiny",
+              "type": "REAL"
+            }
+          ]
+        },
+        {
+          "row": [
+            "42",
+            "-12345678901234567890.50",
+            "0.000",
+            "1.5",
+            "2.5e-07"
+          ]
+        },
+        {
+          "row": [
+            null,
+            "7",
+            "1",
+            "-0",
+            "1e+21"
+          ]
+        },
+        {
+          "done": {
+            "bytes_scanned": 0,
+            "rows": 2,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "snowflake_non_finite_real",
+      "lines": [
+        {
+          "columns": [
+            {
+              "name": "ratio",
+              "type": "REAL"
+            }
+          ]
+        },
+        {
+          "row": [
+            "NaN"
+          ]
+        },
+        {
+          "done": {
+            "bytes_scanned": 0,
+            "rows": 1,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "databricks_values",
+      "lines": [
+        {
+          "columns": [
+            {
+              "name": "amount",
+              "type": "DECIMAL"
+            },
+            {
+              "name": "share",
+              "type": "DOUBLE"
+            },
+            {
+              "name": "id",
+              "type": "BIGINT"
+            },
+            {
+              "name": "ok",
+              "type": "BOOLEAN"
+            },
+            {
+              "name": "name",
+              "type": "STRING"
+            },
+            {
+              "name": "blob",
+              "type": "BINARY"
+            },
+            {
+              "name": "at",
+              "type": "TIMESTAMP"
+            },
+            {
+              "name": "day",
+              "type": "DATE"
+            }
+          ]
+        },
+        {
+          "row": [
+            "-9876.543210",
+            1e-7,
+            9007199254740993,
+            true,
+            "café",
+            "3q0=",
+            "2026-08-15T12:34:56.789012Z",
+            "2026-08-15T00:00:00Z"
+          ]
+        },
+        {
+          "done": {
+            "bytes_scanned": 0,
+            "rows": 1,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "bigquery_non_finite_float",
+      "lines": [
+        {
+          "columns": [
+            {
+              "name": "ratio",
+              "type": "FLOAT64"
+            }
+          ]
+        },
+        {
+          "row": [
+            "-Infinity"
+          ]
+        },
+        {
+          "done": {
+            "bytes_scanned": 0,
+            "rows": 1,
+            "truncated": false
+          }
+        }
+      ]
+    }
+  ]
+}

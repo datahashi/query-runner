@@ -11,10 +11,11 @@ name = "query_runner"
 path = "src/lib.rs"
 
 [features]
-default = ["mysql", "clickhouse", "sqlserver"]
+default = ["mysql", "clickhouse", "sqlserver", "sidecar"]
 mysql = ["dep:mysql_async"]
 clickhouse = ["dep:clickhouse"]
 sqlserver = ["dep:tiberius", "dep:tokio-util"]
+sidecar = []
 
 [dependencies]
 # WHY: Hosted sync loads AWS configuration, assumes roles through STS,

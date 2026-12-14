@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "dsn": "bob%40x:p%40ss%3Aw%2Frd%3F%23%26%3D%25@xy12345.eu-west-1.snowflakecomputing.com:443/ANALYTICS?account=xy12345&role=RO&schema=MART&warehouse=WH",
+      "engine": "snowflake",
+      "expect": {
+        "account": "xy12345",
+        "authenticator": "SNOWFLAKE",
+        "database": "ANALYTICS",
+        "host": "xy12345.eu-west-1.snowflakecomputing.com",
+        "password": "p@ss:w/rd?#&=%",
+        "port": 443,
+        "role": "RO",
+        "schema": "MART",
+        "user": "bob@x",
+        "warehouse": "WH"
+      },
+      "name": "snowflake_password"
+    },
+    {
+      "dsn": "bob@xy12345.eu-west-1.snowflakecomputing.com:443/ANALYTICS?account=xy12345&authenticator=SNOWFLAKE_JWT&privateKey=MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDBEX5aZgySjWlJUmeTgz_0R3Tqdnl4gYxPATiiNkY9EAmaTayOn-FoKTnY1NBFDciSShZ5YTLsvHXXY82wbTFntmeRz1COlwhQRwHLVAIvvNI_UXEMxN7IBFA0g9ePBVsqUNtCa4jlWoCmWjVFyJUL6v3NBouuXoYlthKRXYsiEzDMIGKwjmAnjbsCuNwTUoxyWhvqZLzpGh82QtEF2CPRd4Fa6i0I872GFN0RfuTb4dqa7enwO2zJCE7fawlbE6f9vxCRIrahsnOyP1pJbSj3AP-vTwMrHiDJC3j_6I4Gj6SrlU_SKFpNZgqKROc6RdlKH9vbyuy4ejrKZJt_DizHAgMBAAECggEAX8-Zn6zi8luA82UUh4zr0QMhDzXKJDZN9esKOt2qT6VEzrFbP9Ax4SoMTgGWdZ5YediQfJ3y0q7X4BLkQXh-uxQ3I5H5TTnAY25JgqjnCN-wisGU05xjXmldkCIZeB1VV5OWq8iHwCIAlA1SQJZA-RAd8YAdE2RPOCm53y_H2xlC7uaOad1dGSlVenKWqiZdzVxVTPCRHmDz_Ap_1KvLVdOfCleoEeMHU6jmvQjGuuNWVX9B-iUbKuAqaGk-vHzgovHi_jToLOm8yt4GjCAbrPbxXJOfKBr6NTqS_JD8SirsnejtUfwpnofoUbUppILZbLVO7aPYRohnZ1M0oinoSQKBgQD4QNV0AEFR82k42uIKlbAIWYOQtsYFxD8op8ySfx5qEnUAjcNW4kVOZin9lHfM9gqpmnJGRvjzaq8sNGHp93MUvf6QR9oFafU2NF8dc9nxUxwpxZ_0j-p9hIb-NAZ1PjRHC-VyJ5TfNwnh_JTHw6WPRi-npBbV74FwbtYLZoosAwKBgQDHF9Dsh1MRyfRkyA1XoOf3H40fWKHS-j0_9Pd6JH50SNBbFQcEbCk5ulX7tSuGGXHUi9k10DLW0UBmwjYtVNkPHTFOU3hjv9HhlsI6kO6Ey21EZh9F7aMoGFhd7log0W5OTrPErOr_ZDYeClW9xEfxCoVWZTmspQ6wZmogcA567QKBgQCAFkOL5I3PUL3bneO-_lijFjxxsDwfwY-s1FcSxw_UPs2riXleHMURnFjSA4aEc_YwaAXKCNhuD39uWWCjrQ7thtIPc2MkI_VnEEJ7Gck7YFxJmTPcpVyhgn18Ly-d0oh6l8K80XtYaDdrKD1DjMihUd9Iqbs2iqrIbgd2PmPQLQKBgCB4AdqRNzrvdKv69DIWS75BpwI1si52IQcNLE7_JKBSP6ibBUnzWcXQXbVvFmoIPEgthn8ANUpTVe1sPumlrMCKQkBD3J5n6hKgQ4zJlhySEH_XJ8J_vtwLHF41QP2ZKiQbMbYhfTGpZioABXutRw5IaPZuC7ncMUkTartfiv0BAoGAeByfn7z_MY_0TswZ3-jZzgN513bZVRR-iBauknVMUQYCMaJ95eHbdNqa57O6iMkf1FU0WwIg0jmtHGacRf_cRSiR9rbKmGwO2fYamubjPSCgvG-j-yAzXiBMcyHLDiqab_LPOoJ9s5J2BihcxQRI-Vz_vvygc3dsgK8HeausAxE%3D",
+      "engine": "snowflake",
+      "expect": {
+        "account": "xy12345",
+        "authenticator": "SNOWFLAKE_JWT",
+        "database": "ANALYTICS",
+        "host": "xy12345.eu-west-1.snowflakecomputing.com",
+        "password": "",
+        "port": 443,
+        "private_key_pkcs8": "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDBEX5aZgySjWlJUmeTgz/0R3Tqdnl4gYxPATiiNkY9EAmaTayOn+FoKTnY1NBFDciSShZ5YTLsvHXXY82wbTFntmeRz1COlwhQRwHLVAIvvNI/UXEMxN7IBFA0g9ePBVsqUNtCa4jlWoCmWjVFyJUL6v3NBouuXoYlthKRXYsiEzDMIGKwjmAnjbsCuNwTUoxyWhvqZLzpGh82QtEF2CPRd4Fa6i0I872GFN0RfuTb4dqa7enwO2zJCE7fawlbE6f9vxCRIrahsnOyP1pJbSj3AP+vTwMrHiDJC3j/6I4Gj6SrlU/SKFpNZgqKROc6RdlKH9vbyuy4ejrKZJt/DizHAgMBAAECggEAX8+Zn6zi8luA82UUh4zr0QMhDzXKJDZN9esKOt2qT6VEzrFbP9Ax4SoMTgGWdZ5YediQfJ3y0q7X4BLkQXh+uxQ3I5H5TTnAY25JgqjnCN+wisGU05xjXmldkCIZeB1VV5OWq8iHwCIAlA1SQJZA+RAd8YAdE2RPOCm53y/H2xlC7uaOad1dGSlVenKWqiZdzVxVTPCRHmDz/Ap/1KvLVdOfCleoEeMHU6jmvQjGuuNWVX9B+iUbKuAqaGk+vHzgovHi/jToLOm8yt4GjCAbrPbxXJOfKBr6NTqS/JD8SirsnejtUfwpnofoUbUppILZbLVO7aPYRohnZ1M0oinoSQKBgQD4QNV0AEFR82k42uIKlbAIWYOQtsYFxD8op8ySfx5qEnUAjcNW4kVOZin9lHfM9gqpmnJGRvjzaq8sNGHp93MUvf6QR9oFafU2NF8dc9nxUxwpxZ/0j+p9hIb+NAZ1PjRHC+VyJ5TfNwnh/JTHw6WPRi+npBbV74FwbtYLZoosAwKBgQDHF9Dsh1MRyfRkyA1XoOf3H40fWKHS+j0/9Pd6JH50SNBbFQcEbCk5ulX7tSuGGXHUi9k10DLW0UBmwjYtVNkPHTFOU3hjv9HhlsI6kO6Ey21EZh9F7aMoGFhd7log0W5OTrPErOr/ZDYeClW9xEfxCoVWZTmspQ6wZmogcA567QKBgQCAFkOL5I3PUL3bneO+/lijFjxxsDwfwY+s1FcSxw/UPs2riXleHMURnFjSA4aEc/YwaAXKCNhuD39uWWCjrQ7thtIPc2MkI/VnEEJ7Gck7YFxJmTPcpVyhgn18Ly+d0oh6l8K80XtYaDdrKD1DjMihUd9Iqbs2iqrIbgd2PmPQLQKBgCB4AdqRNzrvdKv69DIWS75BpwI1si52IQcNLE7/JKBSP6ibBUnzWcXQXbVvFmoIPEgthn8ANUpTVe1sPumlrMCKQkBD3J5n6hKgQ4zJlhySEH/XJ8J/vtwLHF41QP2ZKiQbMbYhfTGpZioABXutRw5IaPZuC7ncMUkTartfiv0BAoGAeByfn7z/MY/0TswZ3+jZzgN513bZVRR+iBauknVMUQYCMaJ95eHbdNqa57O6iMkf1FU0WwIg0jmtHGacRf/cRSiR9rbKmGwO2fYamubjPSCgvG+j+yAzXiBMcyHLDiqab/LPOoJ9s5J2BihcxQRI+Vz/vvygc3dsgK8HeausAxE=",
+        "role": "",
+        "schema": "",
+        "user": "bob",
+        "warehouse": ""
+      },
+      "name": "snowflake_key_pair"
+    },
+    {
+      "dsn": "bigquery://my-proj/EU/sales?credJSON=eyJjbGllbnRfZW1haWwiOiJzdmNAbXktcHJvai5pYW0uZ3NlcnZpY2VhY2NvdW50LmNvbSIsImNsaWVudF9pZCI6IjEyMzQ1Njc4OTAiLCJwcml2YXRlX2tleSI6Ii0tLS0tQkVHSU4gUFJJVkFURSBLRVktLS0tLVxuc2EtczNjcmV0LXByaXZhdGUta2V5LW1hdGVyaWFsXG4tLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tXG4iLCJwcml2YXRlX2tleV9pZCI6IjAxMjNhYmNkIiwicHJvamVjdF9pZCI6Im15LXByb2oiLCJ0b2tlbl91cmkiOiJodHRwczovL29hdXRoMi5nb29nbGVhcGlzLmNvbS90b2tlbiIsInR5cGUiOiJzZXJ2aWNlX2FjY291bnQifQ",
+      "engine": "bigquery",
+      "expect": {
+        "credentials": "{\"client_email\":\"svc@my-proj.iam.gserviceaccount.com\",\"client_id\":\"1234567890\",\"private_key\":\"-----BEGIN PRIVATE KEY-----\\nsa-s3cret-private-key-material\\n-----END PRIVATE KEY-----\\n\",\"private_key_id\":\"0123abcd\",\"project_id\":\"my-proj\",\"token_uri\":\"https://oauth2.googleapis.com/token\",\"type\":\"service_account\"}",
+        "dataset": "sales",
+        "location": "EU",
+        "project": "my-proj"
+      },
+      "name": "bigquery_service_account"
+    },
+    {
+      "dsn": "token:dapi0123+%2F=&%3F@adb-1.2.azuredatabricks.net:443/sql/1.0/warehouses/abc123?catalog=main&schema=sales",
+      "engine": "databricks",
+      "expect": {
+        "catalog": "main",
+        "host": "adb-1.2.azuredatabricks.net",
+        "http_path": "/sql/1.0/warehouses/abc123",
+        "port": 443,
+        "schema": "sales",
+        "token": "dapi0123+/=&?"
+      },
+      "name": "databricks_token"
+    }
+  ]
+}

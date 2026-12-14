@@ -12,6 +12,8 @@ mod error;
 #[cfg(feature = "mysql")]
 mod mysql;
 mod postgres;
+#[cfg(feature = "sidecar")]
+mod sidecar;
 #[cfg(feature = "sqlserver")]
 mod sqlserver;
 mod value;
@@ -43,6 +45,11 @@ pub use mysql::{MysqlExecutor, classify_mysql_server_error, open_mysql};
 pub use postgres::{
     PostgresExecutor, inline_simple_query_args, open_postgres, open_postgres_with_mode,
     open_redshift,
+};
+#[cfg(feature = "sidecar")]
+pub use sidecar::{
+    DEFAULT_SIDECAR_BIN, SIDECAR_BIN_ENV, SIDECAR_ENV_ALLOWLIST, SidecarConfig, SidecarExecutor,
+    SidecarSpawner, SpawnedSidecar, is_sidecar_engine, open_sidecar,
 };
 #[cfg(feature = "sqlserver")]
 pub use sqlserver::{
@@ -185,6 +192,11 @@ pub async fn open_backend(
             let exec = open_sqlserver(dsn, max_conns, mode).await?;
             Ok(Box::new(exec))
         }
+        #[cfg(feature = "sidecar")]
+        "snowflake" | "bigquery" | "databricks" => {
+            let exec = open_sidecar(engine, dsn, max_conns, mode)?;
+            Ok(Box::new(exec))
+        }
         other => Err(RunError::Unreachable {
             detail: Some(format!("unsupported engine {other:?}")),
         }),
@@ -247,7 +259,12 @@ pub(crate) fn parse_short_duration(raw: &str) -> Option<Duration> {
     trimmed.parse::<u64>().ok().map(Duration::from_secs)
 }
 
-#[cfg(any(feature = "mysql", feature = "clickhouse", feature = "sqlserver"))]
+#[cfg(any(
+    feature = "mysql",
+    feature = "clickhouse",
+    feature = "sqlserver",
+    feature = "sidecar"
+))]
 pub(crate) fn percent_decode(input: &str) -> String {
     let bytes = input.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());

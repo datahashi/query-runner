@@ -1,0 +1,144 @@
+{
+  "bigquery_non_finite_float": {
+    "columns": [
+      {
+        "name": "ratio",
+        "type": "FLOAT64"
+      }
+    ],
+    "rows": [
+      [
+        "-Infinity"
+      ]
+    ]
+  },
+  "bigquery_quota_error": {
+    "class": null,
+    "error": "unreachable"
+  },
+  "bigquery_statement_error": {
+    "class": "bigquery invalidQuery",
+    "error": "query_failed"
+  },
+  "databricks_statement_error": {
+    "class": "SQLSTATE 42P01",
+    "error": "query_failed"
+  },
+  "databricks_values": {
+    "columns": [
+      {
+        "name": "amount",
+        "type": "DECIMAL"
+      },
+      {
+        "name": "share",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "id",
+        "type": "BIGINT"
+      },
+      {
+        "name": "ok",
+        "type": "BOOLEAN"
+      },
+      {
+        "name": "name",
+        "type": "STRING"
+      },
+      {
+        "name": "blob",
+        "type": "BINARY"
+      },
+      {
+        "name": "at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "day",
+        "type": "DATE"
+      }
+    ],
+    "rows": [
+      [
+        -9876.543210,
+        0.0000001,
+        9007199254740993,
+        true,
+        "café",
+        "3q0=",
+        "2026-08-15T12:34:56.789012Z",
+        "2026-08-15T00:00:00Z"
+      ]
+    ]
+  },
+  "driver_error_without_code": {
+    "class": null,
+    "error": "unreachable"
+  },
+  "snowflake_connection_error": {
+    "class": null,
+    "error": "unreachable"
+  },
+  "snowflake_non_finite_real": {
+    "columns": [
+      {
+        "name": "ratio",
+        "type": "REAL"
+      }
+    ],
+    "rows": [
+      [
+        "NaN"
+      ]
+    ]
+  },
+  "snowflake_numbers": {
+    "columns": [
+      {
+        "name": "n",
+        "type": "FIXED"
+      },
+      {
+        "name": "big",
+        "type": "FIXED"
+      },
+      {
+        "name": "zero_scale",
+        "type": "FIXED"
+      },
+      {
+        "name": "ratio",
+        "type": "REAL"
+      },
+      {
+        "name": "tiny",
+        "type": "REAL"
+      }
+    ],
+    "rows": [
+      [
+        42,
+        -12345678901234567890.50,
+        0.000,
+        1.5,
+        0.00000025
+      ],
+      [
+        null,
+        7,
+        1,
+        -0,
+        1000000000000000000000
+      ]
+    ]
+  },
+  "snowflake_statement_error": {
+    "class": "SQLSTATE 42000",
+    "error": "query_failed"
+  },
+  "snowflake_statement_timeout": {
+    "class": null,
+    "error": "timeout"
+  }
+}
