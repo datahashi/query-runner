@@ -28,3 +28,4 @@ mod run_drivers;
 mod run_drivers_live;
 mod run_duckdb;
 mod run_sidecar;
+mod schema;
