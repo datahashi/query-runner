@@ -1,0 +1,98 @@
+[
+  {
+    "body": {
+      "json": {
+        "enabled": false,
+        "persisted": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "runner_paused",
+        "detail": "Query runner is turned off",
+        "request_id": "<request-id>",
+        "status": 503,
+        "title": "Service Unavailable",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 503
+  },
+  {
+    "body": {
+      "json": {
+        "enabled": true,
+        "persisted": true
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "enabled": true,
+        "fingerprint": "<fingerprint>",
+        "in_flight": 0,
+        "keys": [
+          "prod"
+        ],
+        "pause_is_durable": false,
+        "sources": [
+          "warehouse_main"
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "request_id": "",
+        "status": "ok"
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": [
+        {
+          "duration_ms": "<duration_ms>",
+          "error_code": "runner_paused",
+          "key_id": "prod",
+          "op": "sql",
+          "policy": "analytics",
+          "request_id": "<request-id>",
+          "rows": 0,
+          "source": "warehouse_main",
+          "sql": "SELECT 1",
+          "sql_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+          "status": 503,
+          "tenant_id": "org",
+          "time": "<time>"
+        },
+        {
+          "duration_ms": "<duration_ms>",
+          "key_id": "prod",
+          "op": "readyz",
+          "policy": "analytics",
+          "request_id": "",
+          "rows": 0,
+          "sql_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "time": "<time>"
+        }
+      ]
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

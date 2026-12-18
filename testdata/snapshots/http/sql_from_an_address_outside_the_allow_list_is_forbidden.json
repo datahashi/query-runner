@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "forbidden",
+        "detail": "address not allowed",
+        "request_id": "",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

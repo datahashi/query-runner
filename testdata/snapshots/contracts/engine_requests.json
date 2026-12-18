@@ -1,0 +1,272 @@
+[
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "cache_disabled_by_default #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "cache_disabled_by_default #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "cache_does_not_leak_across_grants #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "cache_does_not_leak_across_grants #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "cache_does_not_leak_across_principals #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-east\"]}",
+    "case": "cache_does_not_leak_across_principals #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "cache_serves_a_repeated_question",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_budgeted_query_still_takes_a_limiter_token",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_cache_hit_is_not_checked",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_joiner_of_an_in_flight_query_is_still_checked",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_nil_budget_and_empty_subject_are_never_checked #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_nil_budget_and_empty_subject_are_never_checked #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "credential_budget_over_cap_rejects_before_the_runner_and_others_pass",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "describe_sql_matches_query_sql_columns_without_a_warehouse_call",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT \\\"region_code\\\" AS \\\"region\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\" ORDER BY \\\"region\\\" LIMIT 1001\"}",
+    "case": "dimension_values_uses_live_cache",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "limiter_brackets_warehouse_runs #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-east\"]}",
+    "case": "limiter_brackets_warehouse_runs #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "limiter_brackets_warehouse_runs #3",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_budget_charge_on_success_only",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_budget_does_not_charge_cache_hit",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_max_bytes_equal_is_allowed",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_max_bytes_exceeded_still_charged",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_max_bytes_refusal_still_reports_the_scan_in_telemetry",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_over_budget_tenant_is_refused_only_on_a_cache_miss",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "server_shared_cache_cross_node_hit",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" GROUP BY \\\"region_code\\\") AS q0\"}",
+    "case": "server_shared_cache_folds_into_local",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-west\"]}",
+    "case": "server_shared_cache_principal_isolated #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer test-runner-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"ten_1\",\"source\":\"sample_data\",\"sql\":\"SELECT q0.\\\"region\\\" AS \\\"region\\\", CAST(q0.\\\"gmv\\\" AS DOUBLE) AS \\\"total_gmv\\\" FROM (SELECT \\\"region_code\\\" AS \\\"region\\\", CAST(SUM(amount_cents / 100.0) AS DOUBLE) AS \\\"gmv\\\" FROM \\\"public\\\".\\\"orders\\\" AS \\\"Order\\\" WHERE \\\"region_code\\\" = ? GROUP BY \\\"region_code\\\") AS q0\",\"args\":[\"us-east\"]}",
+    "case": "server_shared_cache_principal_isolated #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer sekret",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"sample_data\",\"sql\":\"SELECT ssn FROM customers\"}",
+    "case": "http_runner_policy_denied_surfaces_as_error",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer sekret",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"sample_data\",\"sql\":\"SELECT ssn FROM customers\"}",
+    "case": "http_runner_error_from_a_runner_without_problem_documents",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer sekret",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"sample_data\",\"sql\":\"SELECT region, SUM(amount) FROM orders\",\"args\":[\"acme\"]}",
+    "case": "http_runner_query_success",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"wh\",\"sql\":\"SELECT 1\"}",
+    "case": "http_runner_redirect_is_not_a_result",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"wh\",\"sql\":\"SELECT 1\"}",
+    "case": "http_runner_response_too_large",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"wh\",\"sql\":\"SELECT 1\"}",
+    "case": "http_runner_timeout_is_upstream_timeout",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer wrong-key",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"sample_data\",\"sql\":\"SELECT 1\"}",
+    "case": "http_runner_unauthorized_does_not_leak_key",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer sekret",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"sample_data\",\"sql\":\"SELECT 1\"}",
+    "case": "pool_runner_mode_caches_and_dispatches_to_runner",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_bytes_scanned #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_bytes_scanned #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\"}",
+    "case": "runner_bytes_scanned_plain_json #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\"}",
+    "case": "runner_bytes_scanned_plain_json #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_stream",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_stream_error #1",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_stream_error #2",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer k",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_stream_error_from_a_runner_without_problem_documents",
+    "content_type": "application/json; charset=utf-8"
+  },
+  {
+    "authorization": "Bearer",
+    "body": "{\"request_id\":\"req_<masked>\",\"tenant_id\":\"acme\",\"source\":\"main\",\"sql\":\"SELECT 1\",\"stream\":true}",
+    "case": "runner_stream_falls_back_to_json",
+    "content_type": "application/json; charset=utf-8"
+  }
+]

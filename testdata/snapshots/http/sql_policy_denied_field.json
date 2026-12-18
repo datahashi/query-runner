@@ -1,0 +1,19 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "policy_denied",
+        "detail": "field public.customers.ssn is denied",
+        "grain": "field",
+        "object": "public.customers.ssn",
+        "request_id": "<request-id>",
+        "rule": "public.customers",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

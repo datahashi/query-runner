@@ -20,6 +20,7 @@ sidecar = []
 [dependencies]
 # WHY: Hosted sync loads AWS configuration, assumes roles through STS,
 # reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
+axum = { workspace = true }
 base64 = { workspace = true }
 chrono = { workspace = true }
 # WHY: the operator commands (check, source, key, policy, init, status).
@@ -56,6 +57,7 @@ tower-service = { workspace = true }
 [dev-dependencies]
 snapshots = { workspace = true }
 tokio = { workspace = true, features = ["test-util"] }
+tower = { workspace = true }
 
 # Every file in tests/ is a module of this one binary; see tests/all.rs.
 [[test]]

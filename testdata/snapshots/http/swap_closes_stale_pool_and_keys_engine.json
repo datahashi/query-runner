@@ -1,0 +1,48 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

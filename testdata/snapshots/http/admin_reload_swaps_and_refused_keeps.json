@@ -1,0 +1,62 @@
+[
+  {
+    "body": {
+      "json": {
+        "enabled": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "runner_paused",
+        "detail": "Query runner is turned off",
+        "request_id": "<request-id>",
+        "status": 503,
+        "title": "Service Unavailable",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 503
+  },
+  {
+    "body": {
+      "json": {
+        "code": "internal",
+        "detail": "reload refused; previous snapshot kept",
+        "request_id": "",
+        "status": 500,
+        "title": "Internal Server Error",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 500
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

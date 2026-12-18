@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unsupported_backend",
+        "detail": "schema introspection is not implemented for this engine",
+        "request_id": "<request-id>",
+        "status": 501,
+        "title": "Not Implemented",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 501
+  }
+]

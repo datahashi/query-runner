@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a mysql source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

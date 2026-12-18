@@ -1,0 +1,458 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a clickhouse source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a clickhouse source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "internal_cost",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "employees",
+            "type": "bigint"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          },
+          {
+            "name": "employees",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a redshift source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a redshift source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "internal_cost",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "employees",
+            "type": "bigint"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          },
+          {
+            "name": "employees",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a sqlserver source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a sqlserver source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "internal_cost",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "employees",
+            "type": "bigint"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          },
+          {
+            "name": "employees",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a databricks source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unpoliced_backend_denied",
+        "detail": "policy \"analytics\" does not permit querying a databricks source: table/field/value enforcement is unavailable for this backend",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "internal_cost",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "employees",
+            "type": "bigint"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          },
+          {
+            "name": "employees",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

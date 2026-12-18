@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  }
+]

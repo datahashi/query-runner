@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "timeout",
+        "detail": "statement timed out",
+        "request_id": "<request-id>",
+        "status": 504,
+        "title": "Gateway Timeout",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 504
+  }
+]

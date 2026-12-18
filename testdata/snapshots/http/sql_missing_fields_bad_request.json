@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "bad_request",
+        "detail": "request_id, tenant_id, and sql are required",
+        "request_id": "",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 400
+  }
+]

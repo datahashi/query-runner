@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "not_found",
+        "detail": "no route serves this path",
+        "request_id": "",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  }
+]

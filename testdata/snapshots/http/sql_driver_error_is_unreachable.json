@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "warehouse_unreachable",
+        "detail": "warehouse is unreachable",
+        "request_id": "<request-id>",
+        "status": 503,
+        "title": "Service Unavailable",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 503
+  }
+]

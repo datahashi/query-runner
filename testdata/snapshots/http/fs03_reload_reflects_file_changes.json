@@ -1,0 +1,117 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "col1",
+            "nullable": true,
+            "schema": "main",
+            "table": "f1",
+            "type": "VARCHAR"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "f1",
+            "schema": "main"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "enabled": true
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "col1",
+            "nullable": true,
+            "schema": "main",
+            "table": "f1",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "id",
+            "nullable": true,
+            "schema": "main",
+            "table": "f2",
+            "type": "INTEGER"
+          },
+          {
+            "name": "name",
+            "nullable": true,
+            "schema": "main",
+            "table": "f2",
+            "type": "VARCHAR"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "f1",
+            "schema": "main"
+          },
+          {
+            "name": "f2",
+            "schema": "main"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "enabled": true
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": true,
+            "schema": "main",
+            "table": "f2",
+            "type": "INTEGER"
+          },
+          {
+            "name": "name",
+            "nullable": true,
+            "schema": "main",
+            "table": "f2",
+            "type": "VARCHAR"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "f2",
+            "schema": "main"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

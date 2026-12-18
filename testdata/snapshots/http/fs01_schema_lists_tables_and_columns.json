@@ -1,0 +1,51 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": true,
+            "schema": "main",
+            "table": "a",
+            "type": "BIGINT"
+          },
+          {
+            "name": "val",
+            "nullable": true,
+            "schema": "main",
+            "table": "a",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "id",
+            "nullable": true,
+            "schema": "main",
+            "table": "b",
+            "type": "INTEGER"
+          },
+          {
+            "name": "name",
+            "nullable": true,
+            "schema": "main",
+            "table": "b",
+            "type": "VARCHAR"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "a",
+            "schema": "main"
+          },
+          {
+            "name": "b",
+            "schema": "main"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

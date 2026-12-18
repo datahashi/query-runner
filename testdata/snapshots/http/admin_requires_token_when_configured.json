@@ -1,0 +1,40 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unauthorized",
+        "detail": "admin token required",
+        "request_id": "",
+        "status": 401,
+        "title": "Unauthorized",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 401
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unauthorized",
+        "detail": "admin token required",
+        "request_id": "",
+        "status": 401,
+        "title": "Unauthorized",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 401
+  },
+  {
+    "body": {
+      "json": {
+        "enabled": false,
+        "persisted": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

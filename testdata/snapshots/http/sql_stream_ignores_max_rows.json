@@ -1,0 +1,39 @@
+[
+  {
+    "body": {
+      "ndjson": [
+        {
+          "columns": [
+            {
+              "name": "id",
+              "type": "int4"
+            }
+          ],
+          "request_id": "<request-id>"
+        },
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        {
+          "duration_ms": "<duration_ms>",
+          "row_count": 5,
+          "truncated": false
+        }
+      ]
+    },
+    "content_type": "application/x-ndjson",
+    "status": 200
+  }
+]

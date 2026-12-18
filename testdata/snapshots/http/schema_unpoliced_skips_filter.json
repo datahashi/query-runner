@@ -1,0 +1,51 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "internal_cost",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          },
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "employees",
+            "type": "bigint"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          },
+          {
+            "name": "employees",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

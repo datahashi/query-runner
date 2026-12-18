@@ -1,0 +1,150 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "int4"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  },
+  {
+    "body": {
+      "json": {
+        "request_id": "<request-id>",
+        "status": "ok"
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unknown_source",
+        "detail": "source is not configured",
+        "request_id": "<request-id>",
+        "status": 404,
+        "title": "Not Found",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 404
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "query_failed",
+        "detail": "the warehouse rejected the query (SQLSTATE 22P02)",
+        "request_id": "<request-id>",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 400
+  }
+]

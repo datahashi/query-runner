@@ -3,8 +3,11 @@
 pub mod audit;
 pub mod config;
 pub mod egress;
+pub mod http;
 pub mod log;
+pub mod pause;
 pub mod policy;
+pub mod resume;
 pub mod run;
 pub mod schema;
 mod timestamp;

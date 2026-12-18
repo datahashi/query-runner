@@ -1,0 +1,69 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": true,
+            "schema": "main",
+            "table": "good",
+            "type": "BIGINT"
+          },
+          {
+            "name": "name",
+            "nullable": true,
+            "schema": "main",
+            "table": "good",
+            "type": "VARCHAR"
+          }
+        ],
+        "errors": {
+          "bad": "Invalid Input Error: CSV Error on Line: 1\nInvalid unicode (byte sequence mismatch) detected. This file is not utf-8 encoded.\n\nPossible Solution: Set the correct encoding, if available, to read this CSV File (e.g., encoding='UTF-16')\nPossible Solution: Enable ignore errors (ignore_errors=true) to skip this row\n\n  file = <tmp>/bad.csv\n  delimiter = , (Auto-Detected)\n  quote = \" (Auto-Detected)\n  escape = (empty) (Auto-Detected)\n  new_line = Single-Line File (Auto-Detected)\n  header = false (Auto-Detected)\n  skip_rows = 0 (Auto-Detected)\n  comment = (empty) (Auto-Detected)\n  strict_mode = true (Auto-Detected)\n  date_format =  (Auto-Detected)\n  timestamp_format =  (Auto-Detected)\n  null_padding = 0\n  sample_size = 20480\n  ignore_errors = false\n  all_varchar = 0\n\n\n"
+        },
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "error": "Invalid Input Error: CSV Error on Line: 1\nInvalid unicode (byte sequence mismatch) detected. This file is not utf-8 encoded.\n\nPossible Solution: Set the correct encoding, if available, to read this CSV File (e.g., encoding='UTF-16')\nPossible Solution: Enable ignore errors (ignore_errors=true) to skip this row\n\n  file = <tmp>/bad.csv\n  delimiter = , (Auto-Detected)\n  quote = \" (Auto-Detected)\n  escape = (empty) (Auto-Detected)\n  new_line = Single-Line File (Auto-Detected)\n  header = false (Auto-Detected)\n  skip_rows = 0 (Auto-Detected)\n  comment = (empty) (Auto-Detected)\n  strict_mode = true (Auto-Detected)\n  date_format =  (Auto-Detected)\n  timestamp_format =  (Auto-Detected)\n  null_padding = 0\n  sample_size = 20480\n  ignore_errors = false\n  all_varchar = 0\n\n\n",
+            "name": "bad",
+            "schema": "main"
+          },
+          {
+            "name": "good",
+            "schema": "main"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "BIGINT"
+          },
+          {
+            "name": "name",
+            "type": "VARCHAR"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 1,
+        "rows": [
+          [
+            1,
+            "alice"
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

@@ -1,0 +1,146 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "type": "BIGINT"
+          },
+          {
+            "name": "val",
+            "type": "VARCHAR"
+          }
+        ],
+        "duration_ms": "<duration_ms>",
+        "request_id": "<request-id>",
+        "row_count": 2,
+        "rows": [
+          [
+            1,
+            "apple"
+          ],
+          [
+            2,
+            "banana"
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  },
+  {
+    "body": {
+      "json": {
+        "code": "query_failed",
+        "detail": "the warehouse rejected the query (permission)",
+        "request_id": "<request-id>",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 400
+  },
+  {
+    "body": {
+      "json": {
+        "code": "query_failed",
+        "detail": "the warehouse rejected the query (permission)",
+        "request_id": "<request-id>",
+        "status": 400,
+        "title": "Bad Request",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 400
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  },
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

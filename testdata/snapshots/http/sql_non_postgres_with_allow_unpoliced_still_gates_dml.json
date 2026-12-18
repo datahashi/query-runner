@@ -1,0 +1,16 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "forbidden_statement",
+        "detail": "statement is not a single SELECT or WITH",
+        "request_id": "<request-id>",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 403
+  }
+]

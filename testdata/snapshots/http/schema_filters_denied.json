@@ -1,0 +1,33 @@
+[
+  {
+    "body": {
+      "json": {
+        "columns": [
+          {
+            "name": "id",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "bigint"
+          },
+          {
+            "name": "amount",
+            "nullable": false,
+            "schema": "public",
+            "table": "orders",
+            "type": "numeric"
+          }
+        ],
+        "request_id": "<request-id>",
+        "tables": [
+          {
+            "name": "orders",
+            "schema": "public"
+          }
+        ]
+      }
+    },
+    "content_type": "application/json; charset=utf-8",
+    "status": 200
+  }
+]

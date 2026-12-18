@@ -1,0 +1,30 @@
+[
+  {
+    "body": {
+      "json": {
+        "code": "unauthorized",
+        "detail": "missing or unknown key",
+        "request_id": "",
+        "status": 401,
+        "title": "Unauthorized",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 401
+  },
+  {
+    "body": {
+      "json": {
+        "code": "unauthorized",
+        "detail": "missing or unknown key",
+        "request_id": "",
+        "status": 401,
+        "title": "Unauthorized",
+        "type": "about:blank"
+      }
+    },
+    "content_type": "application/problem+json",
+    "status": 401
+  }
+]
