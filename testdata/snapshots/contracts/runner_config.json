@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "dialect": "postgres",
+      "dsn": "postgres://u:p%40ss@db.example.com:5432/app?sslmode=require",
+      "engine": "postgresql",
+      "key": "hrk_test_acme--pg",
+      "key_yaml": "sha256: f63fe5af5cae55de2d5a57886d641452b3a6eed1d3d1eeadeb87e20831b0e5cd\npolicy: hosted_open\nsources:\n    - acme--pg\n",
+      "schemas": [
+        "public",
+        "sales"
+      ],
+      "source": "acme--pg",
+      "warehouse_yaml": "engine: postgresql\ndsn: postgres://u:p%40ss@db.example.com:5432/app?sslmode=require\nschemas:\n    - public\n    - sales\negress: public_only\n"
+    },
+    {
+      "dialect": "mysql",
+      "dsn": "u:pw@tcp(db.example.com:3306)/app",
+      "engine": "mysql",
+      "key": "hrk_test_acme--my",
+      "key_yaml": "sha256: cc101eccb1f5f1ef39ef16b6ffb4319cf829aa81744efb5778ff59023d2c07a7\npolicy: hosted_open\nsources:\n    - acme--my\n",
+      "schemas": [],
+      "source": "acme--my",
+      "warehouse_yaml": "engine: mysql\ndsn: u:pw@tcp(db.example.com:3306)/app\negress: public_only\n"
+    },
+    {
+      "dialect": "clickhouse",
+      "dsn": "clickhouse://default:pw@ch.example.com:9440/default?secure=true",
+      "engine": "clickhouse",
+      "key": "hrk_test_acme--ch",
+      "key_yaml": "sha256: 151ac9f4dd2a9320f60d645ef71ec006cf59d13e6768261b106e570fa6160f5d\npolicy: hosted_open\nsources:\n    - acme--ch\n",
+      "schemas": [],
+      "source": "acme--ch",
+      "warehouse_yaml": "engine: clickhouse\ndsn: clickhouse://default:pw@ch.example.com:9440/default?secure=true\negress: public_only\n"
+    },
+    {
+      "dialect": "snowflake",
+      "dsn": "user:pw@acct-1/db/public?warehouse=wh",
+      "engine": "snowflake",
+      "key": "hrk_test_acme--sf",
+      "key_yaml": "sha256: ecbdfe376e34a64966be43650ed807a646d967fea129b6d63f7b929e2ded47e6\npolicy: hosted_open\nsources:\n    - acme--sf\n",
+      "schemas": [],
+      "source": "acme--sf",
+      "warehouse_yaml": "engine: snowflake\ndsn: user:pw@acct-1/db/public?warehouse=wh\negress: public_only\n"
+    },
+    {
+      "dialect": "bigquery",
+      "dsn": "bigquery://project-1/dataset_1",
+      "engine": "bigquery",
+      "key": "hrk_test_acme--bq",
+      "key_yaml": "sha256: e6e3bf68b03ced4e5bf02844869c7ba300efa67395c7b86553adddddef350daf\npolicy: hosted_open\nsources:\n    - acme--bq\n",
+      "schemas": [],
+      "source": "acme--bq",
+      "warehouse_yaml": "engine: bigquery\ndsn: bigquery://project-1/dataset_1\negress: public_only\n"
+    },
+    {
+      "dialect": "databricks",
+      "dsn": "token:dapi1@dbc-1.cloud.databricks.com:443/sql/1.0/warehouses/abc",
+      "engine": "databricks",
+      "key": "hrk_test_acme--dbx",
+      "key_yaml": "sha256: 3835d9519f03b1f1fff2f1b2f8803b6298ad771a433e1cba9e813d36b6003a23\npolicy: hosted_open\nsources:\n    - acme--dbx\n",
+      "schemas": [],
+      "source": "acme--dbx",
+      "warehouse_yaml": "engine: databricks\ndsn: token:dapi1@dbc-1.cloud.databricks.com:443/sql/1.0/warehouses/abc\negress: public_only\n"
+    },
+    {
+      "dialect": "duckdb",
+      "dsn": "acme--duck",
+      "engine": "duckdb",
+      "key": "hrk_test_acme--duck",
+      "key_yaml": "sha256: 96e87a9d530ae3d158819174e8059e5cbb796031dade9ae5f0cecc132d93fc07\npolicy: hosted_open\nsources:\n    - acme--duck\n",
+      "schemas": [],
+      "source": "acme--duck",
+      "warehouse_yaml": "engine: duckdb\ndsn: acme--duck\negress: public_only\n"
+    },
+    {
+      "dialect": "postgres",
+      "dsn": "postgres://u:p'#: x\"y@db.example.com/app",
+      "engine": "postgresql",
+      "key": "hrk_test_acme--quoted",
+      "key_yaml": "sha256: be219f27ad4983f0318de0636ab62b92f542f7e500ef21e7e61d9a7510b5738a\npolicy: hosted_open\nsources:\n    - acme--quoted\n",
+      "schemas": [
+        "we'ird: schema",
+        "- dash"
+      ],
+      "source": "acme--quoted",
+      "warehouse_yaml": "engine: postgresql\ndsn: \"postgres://u:p'#: x\\\"y@db.example.com/app\"\nschemas:\n    - \"we'ird: schema\"\n    - \"- dash\"\negress: public_only\n"
+    }
+  ],
+  "egress": "public_only",
+  "policy": "hosted_open",
+  "secret_document": "{\"warehouses\":{\"acme--bq\":{\"engine\":\"bigquery\",\"dsn\":\"bigquery://project-1/dataset_1\"},\"acme--ch\":{\"engine\":\"clickhouse\",\"dsn\":\"clickhouse://default:pw@ch.example.com:9440/default?secure=true\"},\"acme--dbx\":{\"engine\":\"databricks\",\"dsn\":\"token:dapi1@dbc-1.cloud.databricks.com:443/sql/1.0/warehouses/abc\"},\"acme--duck\":{\"engine\":\"duckdb\",\"dsn\":\"acme--duck\"},\"acme--my\":{\"engine\":\"mysql\",\"dsn\":\"u:pw@tcp(db.example.com:3306)/app\"},\"acme--pg\":{\"engine\":\"postgresql\",\"dsn\":\"postgres://u:p%40ss@db.example.com:5432/app?sslmode=require\",\"schemas\":[\"public\",\"sales\"]},\"acme--quoted\":{\"engine\":\"postgresql\",\"dsn\":\"postgres://u:p'#: x\\\"y@db.example.com/app\",\"schemas\":[\"we'ird: schema\",\"- dash\"]},\"acme--sf\":{\"engine\":\"snowflake\",\"dsn\":\"user:pw@acct-1/db/public?warehouse=wh\"}},\"keys\":{\"acme--bq\":{\"sha256\":\"e6e3bf68b03ced4e5bf02844869c7ba300efa67395c7b86553adddddef350daf\",\"policy\":\"hosted_open\",\"sources\":[\"acme--bq\"]},\"acme--ch\":{\"sha256\":\"151ac9f4dd2a9320f60d645ef71ec006cf59d13e6768261b106e570fa6160f5d\",\"policy\":\"hosted_open\",\"sources\":[\"acme--ch\"]},\"acme--dbx\":{\"sha256\":\"3835d9519f03b1f1fff2f1b2f8803b6298ad771a433e1cba9e813d36b6003a23\",\"policy\":\"hosted_open\",\"sources\":[\"acme--dbx\"]},\"acme--duck\":{\"sha256\":\"96e87a9d530ae3d158819174e8059e5cbb796031dade9ae5f0cecc132d93fc07\",\"policy\":\"hosted_open\",\"sources\":[\"acme--duck\"]},\"acme--my\":{\"sha256\":\"cc101eccb1f5f1ef39ef16b6ffb4319cf829aa81744efb5778ff59023d2c07a7\",\"policy\":\"hosted_open\",\"sources\":[\"acme--my\"]},\"acme--pg\":{\"sha256\":\"f63fe5af5cae55de2d5a57886d641452b3a6eed1d3d1eeadeb87e20831b0e5cd\",\"policy\":\"hosted_open\",\"sources\":[\"acme--pg\"]},\"acme--quoted\":{\"sha256\":\"be219f27ad4983f0318de0636ab62b92f542f7e500ef21e7e61d9a7510b5738a\",\"policy\":\"hosted_open\",\"sources\":[\"acme--quoted\"]},\"acme--sf\":{\"sha256\":\"ecbdfe376e34a64966be43650ed807a646d967fea129b6d63f7b929e2ded47e6\",\"policy\":\"hosted_open\",\"sources\":[\"acme--sf\"]}}}"
+}

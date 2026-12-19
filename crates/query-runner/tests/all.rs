@@ -13,6 +13,8 @@ mod config;
 mod config_cases;
 mod dependency_allowlist;
 mod egress;
+#[cfg(feature = "hosted-sync")]
+mod hostedsync;
 mod house_style;
 mod http_public;
 mod http_scenarios;

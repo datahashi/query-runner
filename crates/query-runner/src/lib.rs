@@ -3,6 +3,8 @@
 pub mod audit;
 pub mod config;
 pub mod egress;
+#[cfg(feature = "hosted-sync")]
+pub mod hostedsync;
 pub mod http;
 pub mod log;
 pub mod pause;

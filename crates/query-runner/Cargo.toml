@@ -11,15 +11,30 @@ name = "query_runner"
 path = "src/lib.rs"
 
 [features]
-default = ["mysql", "clickhouse", "sqlserver", "sidecar"]
+default = ["mysql", "clickhouse", "sqlserver", "sidecar", "hosted-sync"]
 mysql = ["dep:mysql_async"]
 clickhouse = ["dep:clickhouse"]
 sqlserver = ["dep:tiberius", "dep:tokio-util"]
 sidecar = []
+hosted-sync = [
+    "dep:aws-config",
+    "dep:aws-credential-types",
+    "dep:aws-sdk-s3",
+    "dep:aws-sdk-secretsmanager",
+    "dep:aws-smithy-http-client",
+    "dep:aws-types",
+    "dep:md-5",
+]
 
 [dependencies]
 # WHY: Hosted sync loads AWS configuration, assumes roles through STS,
 # reads tenant config from Secrets Manager, and mirrors DuckDB files from S3.
+aws-config = { workspace = true, optional = true }
+aws-credential-types = { workspace = true, optional = true }
+aws-sdk-s3 = { workspace = true, optional = true }
+aws-sdk-secretsmanager = { workspace = true, optional = true }
+aws-smithy-http-client = { workspace = true, optional = true }
+aws-types = { workspace = true, optional = true }
 axum = { workspace = true }
 base64 = { workspace = true }
 chrono = { workspace = true }
@@ -36,6 +51,7 @@ hyper = { workspace = true }
 hyper-rustls = { workspace = true }
 hyper-util = { workspace = true }
 # WHY: MD5 digest comparison against single-part S3 ETags to skip unchanged DuckDB files.
+md-5 = { workspace = true, optional = true }
 mysql_async = { workspace = true, optional = true }
 pg_query = { workspace = true }
 rustls = { workspace = true }
