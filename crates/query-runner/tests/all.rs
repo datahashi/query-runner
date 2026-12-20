@@ -9,6 +9,8 @@
 #![allow(clippy::unwrap_used)]
 
 mod audit;
+mod boot;
+mod compose;
 mod config;
 mod config_cases;
 mod dependency_allowlist;

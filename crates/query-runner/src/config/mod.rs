@@ -23,6 +23,7 @@ use subtle::ConstantTimeEq;
 use crate::egress;
 use crate::policy;
 
+pub(crate) use compile::parse_duration;
 pub use env::{ENABLED_ENV, FILES_ROOT_ENV, ID_ENV, LISTEN_ENV, STATE_DIR_ENV, system_env};
 pub use outline::{KeyEntry, Outline, PolicyEntry, SourceEntry, outline};
 pub use shared::SharedConfig;

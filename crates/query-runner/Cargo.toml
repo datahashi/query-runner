@@ -10,6 +10,10 @@ autotests = false
 name = "query_runner"
 path = "src/lib.rs"
 
+[[bin]]
+name = "query-runner"
+path = "src/main.rs"
+
 [features]
 default = ["mysql", "clickhouse", "sqlserver", "sidecar", "hosted-sync"]
 mysql = ["dep:mysql_async"]
@@ -66,6 +70,7 @@ tiberius = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["io-util", "net", "process", "signal", "time", "rt", "rt-multi-thread", "macros", "sync"] }
 tokio-postgres = { workspace = true }
 tokio-postgres-rustls = { workspace = true }
+tokio-rustls = { workspace = true }
 tokio-util = { workspace = true, optional = true }
 
 tower-service = { workspace = true }

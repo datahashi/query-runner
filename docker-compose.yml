@@ -1,0 +1,87 @@
+# For trying the runner on your own machine: the keys and passwords here are public, so every
+# port is bound to loopback. Do not deploy this file.
+name: query-runner
+
+services:
+  warehouse:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: runner
+      POSTGRES_PASSWORD: runner
+      POSTGRES_DB: app
+    volumes:
+      - ./compose/seed.sql:/docker-entrypoint-initdb.d/01_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U runner -d app"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  runner:
+    build: .
+    depends_on:
+      warehouse:
+        condition: service_healthy
+    environment:
+      QUERY_RUNNER_WAREHOUSE_DSN: postgres://runner:runner@warehouse:5432/app?sslmode=disable
+    volumes:
+      - ./compose/config.yaml:/etc/query-runner/config.yaml:ro
+    ports:
+      - "127.0.0.1:8443:8443"
+    command: ["-config", "/etc/query-runner/config.yaml"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8443/healthz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  clickhouse:
+    profiles: [engines]
+    image: clickhouse/clickhouse-server:24.8-alpine
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  mysql:
+    profiles: [engines]
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: runner
+      MYSQL_DATABASE: app
+    volumes:
+      - ./compose/seed.mysql.sql:/docker-entrypoint-initdb.d/01_seed.sql:ro
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -prunner --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  sqlserver:
+    profiles: [engines]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Password123!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "127.0.0.1:1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Password123!' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Password123!' -Q 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 10s

@@ -1,0 +1,62 @@
+# Compose-local runner config. Key plaintext is smoke-runner-key (hash only on disk).
+listen: ":8443"
+admin_listen: "127.0.0.1:9090"
+
+policy:
+  enabled: true
+  statement_timeout: 15s
+  concurrency: 4
+  max_rows: 1000
+  max_request_bytes: 1048576
+
+policies:
+  analytics:
+    default: deny
+    tables:
+      public.orders:
+        effect: allow
+        fields:
+          allow: [id, customer_id, amount, region, status, created_at]
+          deny:  [internal_cost, margin]
+        values:
+          allow:
+            - { field: region, op: in, value: [US, EU] }
+          deny:
+            - { field: status, op: in, value: [deleted, draft] }
+      public.employees:
+        effect: deny
+      public.customers:
+        effect: allow
+        fields:
+          allow: [id, name, region]
+          deny:  [ssn, date_of_birth]
+
+keys:
+  - id: smoke
+    sha256: "c65463a7eccefd2f88b396bbdcfc4e5a53e3b24c6e640e99236451574b284914"
+    policy: analytics
+  # Plaintext smoke-scoped-key. Same policy, but limited to warehouse_main:
+  # compose/smoke_key_scope.py proves it cannot reach warehouse_broken (or tell
+  # that it exists), while the unscoped `smoke` key still can.
+  - id: smoke_scoped
+    sha256: "45ffd1d24902938b3bcc4c3d9f29378daca47e06d02b0f35cfc3acd19a0cad60"
+    policy: analytics
+    sources: [warehouse_main]
+
+warehouses:
+  warehouse_main:
+    engine: postgresql
+    dsn_env: QUERY_RUNNER_WAREHOUSE_DSN
+    schemas: [public]
+  # Deliberately unreachable: nothing listens on the runner container's own
+  # port 1, so opening/pinging this source fails fast and deterministically
+  # without touching warehouse_main. Used by compose/smoke_dsn_hygiene.py to
+  # prove the DSN never leaks on the warehouse_unreachable path.
+  warehouse_broken:
+    engine: postgresql
+    dsn: "postgres://ghost_user:ghost_pw_DSN_MUST_NOT_LEAK@127.0.0.1:1/nope?sslmode=disable&connect_timeout=2"
+    schemas: [public]
+
+log:
+  path: "-"
+  include_sql: true
