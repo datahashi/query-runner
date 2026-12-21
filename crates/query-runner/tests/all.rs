@@ -10,6 +10,7 @@
 
 mod audit;
 mod boot;
+mod cli;
 mod compose;
 mod config;
 mod config_cases;
