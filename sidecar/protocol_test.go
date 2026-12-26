@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -46,6 +47,12 @@ func (c *fakeConn) Ping(ctx context.Context) error {
 
 func (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {
 	switch query {
+	case "ARG_TYPES":
+		data := make([][]driver.Value, len(args))
+		for i, a := range args {
+			data[i] = []driver.Value{fmt.Sprintf("%T %v", a.Value, a.Value)}
+		}
+		return &fakeRows{cols: []string{"arg"}, colTypes: []string{"VARCHAR"}, data: data}, nil
 	case "SELECT NORMALIZED":
 		ts := time.Date(2026, 5, 1, 12, 30, 0, 123000000, time.FixedZone("UTC+2", 2*3600))
 		return &fakeRows{
