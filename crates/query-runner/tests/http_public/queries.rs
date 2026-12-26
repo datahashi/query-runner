@@ -334,3 +334,32 @@ async fn forbidden_function_names_the_function_in_object_without_a_grain() {
     let rec = audit_log.tail(1).pop().unwrap();
     assert_eq!(rec.object.as_deref(), Some("pg_read_file"));
 }
+
+#[tokio::test]
+async fn a_placeholder_without_an_argument_is_a_bad_request_and_never_runs() {
+    let exec = StubExecutor::new();
+    let (server, _, _) = build_server(
+        test_snapshot(),
+        Arc::new(FixedFactory {
+            exec: Arc::clone(&exec) as Arc<dyn Executor>,
+        }),
+    );
+    let (status, _, body) = send_request(
+        &server.public_router(),
+        Method::POST,
+        "/v1/sql",
+        Some(TEST_KEY),
+        None,
+        Some(json!({
+            "request_id": "req_param",
+            "tenant_id": "org_1",
+            "source": "warehouse_main",
+            "sql": "SELECT id, $1 AS stolen FROM public.orders"
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert!(body.contains("bad_request"), "{body}");
+    assert_eq!(exec.last_sql(), "");
+}
