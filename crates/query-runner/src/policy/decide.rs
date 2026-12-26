@@ -68,7 +68,7 @@ pub(super) fn evaluate(input: &Input<'_>) -> Result<Allow, Rejection> {
         check_function_allowed(input.policy, func)?;
     }
     if extracted.unreadable_from {
-        return Err(Deny::unresolved());
+        return Err(Deny::unresolved().into());
     }
     for table in &extracted.tables {
         check_table(input.policy, table)?;
