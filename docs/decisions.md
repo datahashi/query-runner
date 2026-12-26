@@ -23,4 +23,5 @@
 - **`numeric` keeps its scale and full precision as a JSON number.** Non-finite numerics are JSON strings.
 - **One cell encoding for every engine** (`src/run/cell.rs` has the table). Integers and decimals are exact JSON numbers; floats are numbers, with `NaN`, `Infinity` and `-Infinity` as strings; bytes are base64; UUIDs are hyphenated text; dates and timestamps are RFC 3339 UTC; a time of day is `13:45:30.5`; intervals are ISO 8601 durations in Postgres's `iso_8601` style; JSON, lists, structs and maps are JSON values. A MySQL `TIME` is a duration and keeps MySQL's `-26:03:04.5` form.
 - **Column types are the engine's own names.** Postgres arrays are `int4[]`; only extension types fall back to `oid:<n>`.
+- **A `$n` with no value in `args` is `400 bad_request`** on `postgresql`, wherever it is written: the policy binds its own values after the caller's, so the number would name one of them.
 - **Policy SQL is re-rendered with `pg_query`.** Semantically equal SQL is accepted where the text differs.

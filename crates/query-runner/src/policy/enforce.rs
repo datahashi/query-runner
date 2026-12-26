@@ -3,7 +3,8 @@
 
 use serde_json::Value;
 
-use super::{Allow, Deny, Document, Input, decide, gate};
+use super::decide::{Rejection, evaluate};
+use super::{Allow, Deny, Document, Input, gate};
 
 /// Why a statement may not run.
 #[derive(Debug)]
@@ -13,6 +14,8 @@ pub enum Refusal {
     /// The warehouse has no table rules and the policy does not open it.
     Unpoliced,
     Denied(Deny),
+    /// The request's `args` do not fit the placeholders in its SQL.
+    Arguments(String),
 }
 
 /// The statement to run in place of `sql`, or why none may. `table_rules` says whether the
@@ -30,13 +33,16 @@ pub fn enforce(
             [only] => only.as_str(),
             _ => "",
         };
-        return decide(&Input {
+        return evaluate(&Input {
             sql,
             args,
             policy,
             default_schema,
         })
-        .map_err(Refusal::Denied);
+        .map_err(|rejection| match rejection {
+            Rejection::Denied(deny) => Refusal::Denied(deny),
+            Rejection::Unbound(message) => Refusal::Arguments(message),
+        });
     }
     if !policy.is_some_and(Document::allow_unpoliced) {
         return Err(Refusal::Unpoliced);

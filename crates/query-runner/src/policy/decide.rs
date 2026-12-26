@@ -6,6 +6,7 @@ use serde_json::Value;
 use super::extract::{classify_tree, extract_tree, parse_single_statement};
 use super::functions::check_function_allowed;
 use super::gate::gate;
+use super::parse::placeholders;
 use super::rewrite::rewrite;
 use super::{Deny, Document, Grain};
 
@@ -28,6 +29,31 @@ pub struct Input<'a> {
 /// Inspects `input.sql` against `input.policy` and rewrites base tables so
 /// column projections and value predicates hold.
 pub fn decide(input: &Input<'_>) -> Result<Allow, Deny> {
+    evaluate(input).map_err(|rejection| match rejection {
+        Rejection::Denied(deny) => deny,
+        Rejection::Unbound(message) => Deny {
+            grain: Grain::UnresolvedRef,
+            object: None,
+            rule: None,
+            message,
+        },
+    })
+}
+
+/// Why [`evaluate`] refused: the policy, or a request whose arguments do not fit its SQL.
+pub(super) enum Rejection {
+    Denied(Deny),
+    Unbound(String),
+}
+
+impl From<Deny> for Rejection {
+    fn from(deny: Deny) -> Self {
+        Self::Denied(deny)
+    }
+}
+
+/// [`decide`], keeping a caller's mistake apart from a policy denial.
+pub(super) fn evaluate(input: &Input<'_>) -> Result<Allow, Rejection> {
     gate(input.sql)?;
     let mut tree = parse_single_statement(input.sql).map_err(|_| Deny {
         grain: Grain::UnresolvedRef,
@@ -54,8 +80,34 @@ pub fn decide(input: &Input<'_>) -> Result<Allow, Deny> {
         check_star(input.policy, &star.table)?;
     }
 
+    check_placeholders(input.sql, input.args.len())?;
+
     let (sql, args) = rewrite(&mut tree, input.policy, input.args, input.default_schema)?;
     Ok(Allow { sql, args })
+}
+
+/// Refuses a `$n` outside the caller's arguments.
+///
+/// WHY: the rewrite numbers policy parameters after those arguments, so such a placeholder
+/// would read the value a row filter is bound to.
+fn check_placeholders(sql: &str, args: usize) -> Result<(), Rejection> {
+    let found = placeholders(sql).map_err(|_| Deny::unresolved())?;
+    for number in found {
+        match number {
+            Some(n) if (1..=args).contains(&n) => {}
+            Some(n) => {
+                return Err(Rejection::Unbound(format!(
+                    "placeholder ${n} has no value in args"
+                )));
+            }
+            None => {
+                return Err(Rejection::Unbound(
+                    "a placeholder number is out of range".into(),
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn check_table(doc: &Document, qualified: &str) -> Result<(), Deny> {

@@ -90,7 +90,7 @@ The `code` of an error answer:
 | `forbidden_statement` | 403 | Not a single read-only statement. |
 | `unpoliced_backend_denied` | 403 | The warehouse has no table rules and the policy does not open it. |
 | `unknown_source` | 404 | No such warehouse, or the key may not use it. |
-| `bad_request` | 400 | The request body is not right. |
+| `bad_request` | 400 | The request body is not right, or `args` has no value for a `$n` in the statement (`postgresql`). |
 | `query_failed` | 400 | The warehouse refused the statement; its SQLSTATE or code is included. |
 | `request_timeout` | 408 | The request body arrived too slowly. |
 | `payload_too_large` | 413 | The body is over `max_request_bytes`. |

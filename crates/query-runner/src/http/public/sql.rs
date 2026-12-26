@@ -261,6 +261,9 @@ fn check_policy(
             unpoliced_deny_message(key, warehouse),
         ),
         policy::Refusal::Denied(deny) => ApiError::from_policy_deny(&deny),
+        policy::Refusal::Arguments(message) => {
+            ApiError::simple(StatusCode::BAD_REQUEST, "bad_request", message)
+        }
     })
 }
 
