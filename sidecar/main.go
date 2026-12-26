@@ -190,8 +190,13 @@ func run(ctx context.Context, in io.Reader, out io.Writer, opener dbOpener) erro
 			return err
 		}
 
-		var req request
-		if err := json.Unmarshal(line, &req); err != nil {
+		req, err := decodeRequest(line)
+		if err != nil {
+			// WHY: a skipped line would leave the runner waiting until its deadline.
+			_ = writer.write(streamReply{ID: requestID(line), Error: &errorPayload{
+				Class:  "driver",
+				Detail: "the request could not be decoded",
+			}})
 			continue
 		}
 

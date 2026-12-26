@@ -13,7 +13,8 @@
   - `public_only` is enforced by the sidecar's own dialer.
   - The sidecar answers in the same result and error format as the native drivers. It reports what the driver said, and the runner applies the contract:
     - a failure carries its SQLSTATE (Snowflake, Databricks) or BigQuery reason, and goes through the same rule as Postgres and MySQL;
-    - integer, decimal and float cells are encoded by column type with the native decoders, so `NUMBER` is an exact JSON number and a non-finite float is a string, as it is natively.
+    - a number in `args` is never rounded: an integer that fits 64 bits is bound as an integer, another number as a float only when the float says exactly the same, and otherwise as its text;
+  - integer, decimal and float cells are encoded by column type with the native decoders, so `NUMBER` is an exact JSON number and a non-finite float is a string, as it is natively.
   - `testdata/snapshots/sidecar/wire.json` is written by the sidecar's own tests. `sidecar_answers_match_native_answers` plays it and compares each answer with a native driver's answer.
 
 ## Answers
