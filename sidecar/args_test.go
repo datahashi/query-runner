@@ -65,9 +65,10 @@ func TestNumberArgumentsAreBoundWithoutLoss(t *testing.T) {
 
 func TestARequestThatCannotBeDecodedIsAnswered(t *testing.T) {
 	reader, in := session(t)
-	send(t, in, `{"op":"query","id":9,"sql":"SELECT ?","max_rows":"many"}`)
-	// WHY: a sidecar that skips the line answers this ping first, so the test fails instead of hanging.
-	send(t, in, `{"op":"ping","id":10}`)
+	// WHY: a sidecar that skips the bad line answers the ping first, so the test fails instead of
+	// hanging. Both lines go in one write: the pipes are unbuffered, so a second write would wait
+	// for the sidecar while the sidecar waits for its reply to be read.
+	send(t, in, `{"op":"query","id":9,"sql":"SELECT ?","max_rows":"many"}`+"\n"+`{"op":"ping","id":10}`)
 	reply := readJSON(t, reader)
 	if reply["id"] != float64(9) || reply["error"] == nil {
 		t.Fatalf("expected an error for request 9, got %+v", reply)
