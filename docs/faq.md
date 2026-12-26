@@ -101,6 +101,6 @@ The `code` of an error answer:
 | `busy` | 429 | Too many statements at once (`concurrency`, `key_concurrency`). Retry. |
 | `runner_paused` | 503 | The runner or this warehouse is turned off. |
 | `warehouse_unreachable` | 503 | The runner could not reach or sign in to the warehouse, or the warehouse was short of resources. |
-| `timeout` | 504 | Over `statement_timeout` or `stream_timeout`. |
+| `timeout` | 504 | Over `statement_timeout` (a `/v1/schema` call included) or `stream_timeout`. |
 
 For the cause of a 503, read the server log: callers are not told.

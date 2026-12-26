@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::http::ServerInner;
 use crate::http::error::{ApiError, json_response};
 use crate::log::Event;
-use crate::run::load_error_class;
+use crate::run::{RunError, load_error_class};
 use crate::schema::SchemaError;
 use crate::{policy, schema};
 
@@ -136,12 +136,17 @@ pub(super) async fn handle_schema(
         }
     };
 
-    let catalog = match ctx
+    // WHY: one limit over both catalog queries. Dropping the call cancels the running one.
+    let timeout = snap.ops.statement_timeout;
+    let introspection = ctx
         .server
         .introspector
-        .introspect(exec, warehouse.engine, &schemas)
-        .await
-    {
+        .introspect(exec, warehouse.engine, &schemas, timeout);
+    let outcome = match tokio::time::timeout(timeout, introspection).await {
+        Ok(outcome) => outcome,
+        Err(_) => Err(SchemaError::Query(RunError::Timeout)),
+    };
+    let catalog = match outcome {
         Ok(cat) => cat,
         Err(SchemaError::UnsupportedEngine { engine }) => {
             let message = if engine.is_empty() {
@@ -154,6 +159,11 @@ pub(super) async fn handle_schema(
                 "unsupported_backend",
                 message,
             ));
+        }
+        Err(SchemaError::Query(err @ RunError::Timeout)) => {
+            let (timed_out, _) =
+                ApiError::from_run_error(&err, &ctx.request_id, &ctx.tenant_id, &ctx.source);
+            return ctx.fail(timed_out);
         }
         Err(err) => {
             ctx.server.warn(
