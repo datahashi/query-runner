@@ -27,7 +27,6 @@
       "json": {
         "code": "internal",
         "detail": "reload refused; previous snapshot kept",
-        "request_id": "",
         "status": 500,
         "title": "Internal Server Error",
         "type": "about:blank"

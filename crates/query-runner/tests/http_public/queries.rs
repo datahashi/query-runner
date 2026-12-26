@@ -44,7 +44,7 @@ async fn pause_body_cap_busy_limit_and_unknown_source_each_write_an_audit_record
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     server.resume();
 
-    // 2. Oversized body -> 413 payload_too_large + audit record
+    // 2. Oversized body -> 413 request_too_large + audit record
     let (status, _, _) = send_request(
         &app,
         Method::POST,
@@ -114,7 +114,7 @@ async fn pause_body_cap_busy_limit_and_unknown_source_each_write_an_audit_record
         summary,
         vec![
             ("req_pause", 503, Some("runner_paused")),
-            ("req_big", 413, Some("payload_too_large")),
+            ("req_big", 413, Some("request_too_large")),
             ("req_missing", 404, Some("unknown_source")),
             ("req_busy", 429, Some("busy")),
             ("req_hold", 200, None),

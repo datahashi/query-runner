@@ -41,6 +41,7 @@ pub(super) struct SqlRequest {
 
 #[derive(Serialize)]
 pub(super) struct SqlResponse<'a> {
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub(super) request_id: &'a str,
     pub(super) columns: Vec<run::Column>,
     pub(super) rows: Vec<Vec<Value>>,

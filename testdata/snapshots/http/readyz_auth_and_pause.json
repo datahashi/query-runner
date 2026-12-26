@@ -4,7 +4,6 @@
       "json": {
         "code": "unauthorized",
         "detail": "missing or unknown key",
-        "request_id": "",
         "status": 401,
         "title": "Unauthorized",
         "type": "about:blank"
@@ -18,7 +17,6 @@
       "json": {
         "code": "unauthorized",
         "detail": "missing or unknown key",
-        "request_id": "",
         "status": 401,
         "title": "Unauthorized",
         "type": "about:blank"
@@ -30,7 +28,6 @@
   {
     "body": {
       "json": {
-        "request_id": "",
         "status": "ok"
       }
     },
@@ -42,7 +39,6 @@
       "json": {
         "code": "runner_paused",
         "detail": "Query runner is turned off",
-        "request_id": "",
         "status": 503,
         "title": "Service Unavailable",
         "type": "about:blank"

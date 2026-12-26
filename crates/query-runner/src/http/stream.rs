@@ -30,6 +30,7 @@ const STREAM_CHANNEL_CAPACITY: usize = 4;
 
 #[derive(Serialize)]
 struct StreamHeader<'a> {
+    #[serde(skip_serializing_if = "str::is_empty")]
     request_id: &'a str,
     columns: Vec<run::Column>,
 }

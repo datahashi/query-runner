@@ -32,6 +32,7 @@ pub(super) struct SchemaRequest {
 
 #[derive(Serialize)]
 pub(super) struct SchemaResponse<'a> {
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub(super) request_id: &'a str,
     tables: Vec<schema::Table>,
     pub(super) columns: Vec<schema::Column>,

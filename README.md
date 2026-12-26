@@ -169,7 +169,7 @@ Native Rust drivers handle PostgreSQL, Amazon Redshift, DuckDB (locked-down CSV/
 | `/admin/v1/pause` | `POST` | Kill switch on the admin listener (default `127.0.0.1:9090`). |
 | `/admin/v1/resume` | `POST` | Lifts the pause. A reload does not; a restart does not when `QUERY_RUNNER_STATE_DIR` is set, as in the image. |
 | `/admin/v1/status` | `GET` | Reports `enabled`, source names, key IDs, and in-flight query count. |
-| `/admin/v1/logs` | `GET` | Recent audit lines (`?n=`, at most 1000). |
+| `/admin/v1/logs` | `GET` | Recent audit lines in `items` (`?n=`, at most 1000). |
 | `/admin/v1/reload` | `POST` | Reloads configuration and DuckDB file views without restarting the process. |
 | `/metrics` | `GET` | Prometheus metrics, on the admin listener. |
 

@@ -79,6 +79,11 @@ async fn require_admin_token(
 }
 
 #[derive(Serialize)]
+struct LogsResponse<T> {
+    items: Vec<T>,
+}
+
+#[derive(Serialize)]
 struct EnabledResponse {
     enabled: bool,
 }
@@ -160,7 +165,7 @@ async fn handle_logs(State(server): State<Arc<ServerInner>>, request: Request) -
         records = audit::read_file_tail(path, count);
     }
 
-    json_response(StatusCode::OK, &records)
+    json_response(StatusCode::OK, &LogsResponse { items: records })
 }
 
 async fn handle_reload(State(server): State<Arc<ServerInner>>, request: Request) -> Response {

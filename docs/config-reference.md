@@ -261,5 +261,5 @@ All on `admin_listen`. With `admin_token_sha256` set, each call needs `Authoriza
 | `POST /admin/v1/resume` | Turns it back on. |
 | `POST /admin/v1/reload` | Reloads files. |
 | `GET /admin/v1/status` | Reports state. |
-| `GET /admin/v1/logs` | Reads recent audit lines, oldest first: the last `?n=` of them, `100` when `n` is left out or not a positive number, and never more than `1000`. |
+| `GET /admin/v1/logs` | Reads recent audit lines into `items`, oldest first: the last `?n=` of them, `100` when `n` is left out or not a positive number, and never more than `1000`. |
 | `GET /metrics` | Prometheus text: requests by operation, status and code; durations; in-flight; enabled. |

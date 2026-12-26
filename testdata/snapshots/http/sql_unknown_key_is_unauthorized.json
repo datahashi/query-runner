@@ -4,7 +4,6 @@
       "json": {
         "code": "unauthorized",
         "detail": "missing or unknown key",
-        "request_id": "",
         "status": 401,
         "title": "Unauthorized",
         "type": "about:blank"
@@ -18,7 +17,6 @@
       "json": {
         "code": "unauthorized",
         "detail": "missing or unknown key",
-        "request_id": "",
         "status": 401,
         "title": "Unauthorized",
         "type": "about:blank"

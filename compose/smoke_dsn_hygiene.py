@@ -189,8 +189,8 @@ def main() -> int:
     admin_logs = admin_get("/admin/v1/logs?n=50")
     assert_clean("admin logs", admin_logs)
     try:
-        recs = json.loads(admin_logs)
-    except json.JSONDecodeError:
+        recs = json.loads(admin_logs)["items"]
+    except (json.JSONDecodeError, KeyError, TypeError):
         fail(f"admin logs did not return JSON: {admin_logs!r}")
     if not isinstance(recs, list) or not any(r.get("source") == "warehouse_broken" for r in recs):
         fail(f"admin logs should contain a record for warehouse_broken's requests: {admin_logs!r}")

@@ -98,6 +98,7 @@ struct RequestMeta {
 #[derive(Serialize)]
 struct OkResponse<'a> {
     status: &'static str,
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub(super) request_id: &'a str,
 }
 
@@ -264,7 +265,7 @@ async fn authenticate_and_read(
             Err(ReadBodyError::TooLarge) => {
                 return Err(ctx.fail(ApiError::simple(
                     StatusCode::PAYLOAD_TOO_LARGE,
-                    "payload_too_large",
+                    "request_too_large",
                     "request body is too large",
                 )));
             }
