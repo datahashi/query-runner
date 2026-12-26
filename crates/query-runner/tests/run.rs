@@ -246,8 +246,13 @@ fn redshift_simple_query_inlines_dollar_arguments_and_preserves_literals_and_com
     let multi = inline_simple_query_args("SELECT $1, $10", &ten_args).expect("10 args");
     assert_eq!(multi, "SELECT 10, 100");
 
-    assert!(inline_simple_query_args("SELECT $1", &[json!("a\0b")]).is_err());
-    assert!(inline_simple_query_args("SELECT $2", &[json!(1)]).is_err());
+    for (sql, args, class) in [
+        ("SELECT $1", json!("a\0b"), "invalid argument"),
+        ("SELECT $2", json!(1), "argument count"),
+    ] {
+        let err = inline_simple_query_args(sql, &[args]).expect_err(sql);
+        assert_eq!(err.query_error_class(), Some(class), "{sql}: {err:?}");
+    }
 }
 
 #[test]
@@ -724,4 +729,25 @@ async fn live_postgres_logs_in_over_tls_when_channel_binding_is_required() {
             .unwrap_or_else(|err| panic!("{engine}: ping over TLS: {err:?}"));
         exec.close().await;
     }
+}
+
+#[tokio::test]
+async fn live_postgres_blames_the_caller_for_a_wrong_argument_count() {
+    let Ok(dsn) = std::env::var("TEST_DATABASE_URL") else {
+        panic!("TEST_DATABASE_URL must be set (run with DEV_SERVICES=1)");
+    };
+    let exec = open_backend("postgresql", &dsn, 1, Mode::Any)
+        .await
+        .expect("open live postgres");
+    let err = exec
+        .query(
+            "SELECT $1::text",
+            &[json!("a"), json!("b")],
+            1,
+            Some(Duration::from_secs(5)),
+        )
+        .await
+        .expect_err("one placeholder, two arguments");
+    assert_eq!(err.query_error_class(), Some("argument count"), "{err:?}");
+    exec.close().await;
 }

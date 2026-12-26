@@ -139,3 +139,20 @@ async fn stderr_capture_keeps_lines_up_to_16_kib_and_drops_a_longer_one() {
     assert_eq!(captured, want);
     exec.close().await;
 }
+
+#[tokio::test]
+async fn an_argument_the_driver_cannot_bind_is_the_callers_error() {
+    let spawner = fake(
+        |id, _| {
+            Some(json!({"id": id, "error": {"class": "argument", "detail": "unsupported type"}}))
+        },
+        mpsc::unbounded_channel().0,
+    );
+    let exec = SidecarExecutor::with_spawner(test_config("dsn", 1), Arc::new(spawner));
+    let err = exec
+        .query("SELECT ?", &[json!([1])], 10, Some(Duration::from_secs(5)))
+        .await
+        .unwrap_err();
+    assert_eq!(err.query_error_class(), Some("invalid argument"), "{err:?}");
+    exec.close().await;
+}

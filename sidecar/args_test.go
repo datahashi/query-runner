@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"io"
+	"strings"
 	"testing"
 )
 
@@ -72,3 +73,23 @@ func TestARequestThatCannotBeDecodedIsAnswered(t *testing.T) {
 		t.Fatalf("expected an error for request 9, got %+v", reply)
 	}
 }
+
+func TestAnArgumentTheDriverCannotBindIsTheCallersError(t *testing.T) {
+	reader, in := session(t)
+	send(t, in, `{"op":"query","id":2,"sql":"SELECT ?","max_rows":5,"args":[[1,2]]}`)
+	failure, ok := readJSON(t, reader)["error"].(map[string]any)
+	if !ok || failure["class"] != "argument" {
+		t.Fatalf("expected an argument error, got %+v", failure)
+	}
+}
+
+func TestAWrongArgumentCountIsTheCallersError(t *testing.T) {
+	failure := classifyError(context.Background(), errorString("sql: expected 2 arguments, got 1"), nil)
+	if failure.Class != "argument" || !strings.Contains(failure.Detail, "expected 2") {
+		t.Fatalf("expected an argument error, got %+v", failure)
+	}
+}
+
+type errorString string
+
+func (e errorString) Error() string { return string(e) }
