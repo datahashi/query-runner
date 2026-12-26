@@ -145,7 +145,8 @@ async fn handle_logs(State(server): State<Arc<ServerInner>>, request: Request) -
         .parse::<usize>()
         .ok()
         .filter(|&value| value > 0)
-        .unwrap_or(DEFAULT_LOG_TAIL);
+        .unwrap_or(DEFAULT_LOG_TAIL)
+        .min(audit::MAX_TAIL_LIMIT);
 
     let mut records = server
         .audit
