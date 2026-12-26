@@ -11,10 +11,11 @@ use serde::{Deserialize, Serialize};
 use crate::http::ServerInner;
 use crate::http::error::{ApiError, json_response};
 use crate::log::Event;
+use crate::run::load_error_class;
 use crate::schema::SchemaError;
 use crate::{policy, schema};
 
-use super::authenticate_and_read;
+use super::{RequestContext, authenticate_and_read};
 use super::sql::unpoliced_deny_message;
 
 #[derive(Debug, Default, Deserialize)]
@@ -169,6 +170,7 @@ pub(super) async fn handle_schema(
         }
     };
 
+    let catalog = hide_load_errors(&ctx, catalog);
     let out = if warehouse.engine.has_table_rules() {
         filter_catalog(&catalog, doc)
     } else {
@@ -185,6 +187,26 @@ pub(super) async fn handle_schema(
             errors: out.errors,
         },
     )
+}
+
+/// Replaces each table's load error with its class and logs what it said.
+fn hide_load_errors(ctx: &RequestContext, mut catalog: schema::Catalog) -> schema::Catalog {
+    for (table, message) in &mut catalog.errors {
+        ctx.server.warn(
+            &Event::new("table failed to load")
+                .field("request_id", &ctx.request_id)
+                .field("source", &ctx.source)
+                .field("table", table)
+                .field("error", message.as_str()),
+        );
+        *message = load_error_class(message).to_owned();
+    }
+    for table in &mut catalog.tables {
+        if let Some(message) = &mut table.error {
+            *message = load_error_class(message).to_owned();
+        }
+    }
+    catalog
 }
 
 /// Filters `catalog` to include only tables and columns allowed by `policy_doc`.

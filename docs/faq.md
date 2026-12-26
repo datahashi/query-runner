@@ -62,6 +62,10 @@ No. Only its hash is there. Make a new one.
 
 ## Running it
 
+### `/v1/schema` shows an error for a table. What went wrong?
+
+A file in a DuckDB source did not load. The answer names the error class only; the server log line `table failed to load` has the whole message.
+
 ### I edited a file. Why did nothing change?
 
 The runner reads files at start and on reload: `query-runner reload`, or `docker kill -s HUP <container>`. A file it cannot load is refused and the old configuration stays; the server log says why. `query-runner check` says the same without reloading. `listen`, `admin_listen`, the admin token, TLS and `log.path` need a restart.

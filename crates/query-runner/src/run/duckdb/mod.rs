@@ -158,6 +158,21 @@ pub fn classify_duckdb_error(message: &str) -> RunError {
     }
 }
 
+/// The part of a table's load error that a caller may see: a fixed phrase, never the message,
+/// which quotes server paths and file contents.
+pub fn load_error_class(message: &str) -> &'static str {
+    if message.contains(DUPLICATE_TABLE) {
+        return "duplicate table name";
+    }
+    QUERY_FAULT_PREFIXES
+        .iter()
+        .find(|(prefix, _)| message.starts_with(prefix))
+        .map_or("load error", |&(_, class)| class)
+}
+
+/// How the load error for two files that share a table name reads.
+const DUPLICATE_TABLE: &str = "all map to this table";
+
 struct DuckdbInner {
     pub(super) conn: Option<Connection>,
     table_errors: BTreeMap<String, String>,
@@ -559,7 +574,7 @@ fn build_database(
             table_errors.insert(
                 table_name,
                 format!(
-                    "files {} all map to this table; rename all but one",
+                    "files {} {DUPLICATE_TABLE}; rename all but one",
                     names.join(", ")
                 ),
             );
