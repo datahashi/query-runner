@@ -15,8 +15,8 @@ use crate::run::{RunError, load_error_class};
 use crate::schema::SchemaError;
 use crate::{policy, schema};
 
-use super::{RequestContext, authenticate_and_read};
 use super::sql::unpoliced_deny_message;
+use super::{RequestContext, authenticate_and_read};
 
 #[derive(Debug, Default, Deserialize)]
 pub(super) struct SchemaRequest {
@@ -138,10 +138,10 @@ pub(super) async fn handle_schema(
 
     // WHY: one limit over both catalog queries. Dropping the call cancels the running one.
     let timeout = snap.ops.statement_timeout;
-    let introspection = ctx
-        .server
-        .introspector
-        .introspect(exec, warehouse.engine, &schemas, timeout);
+    let introspection =
+        ctx.server
+            .introspector
+            .introspect(exec, warehouse.engine, &schemas, timeout);
     let outcome = match tokio::time::timeout(timeout, introspection).await {
         Ok(outcome) => outcome,
         Err(_) => Err(SchemaError::Query(RunError::Timeout)),
