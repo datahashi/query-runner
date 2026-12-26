@@ -237,6 +237,18 @@ impl PostgresExecutor {
             .collect();
         let col_oids: Vec<u32> = stmt.columns().iter().map(|c| c.type_().oid()).collect();
 
+        // WHY: the driver refuses this too, but as an error with no SQLSTATE, which would
+        // read as an unreachable warehouse.
+        if stmt.params().len() != args.len() {
+            return Err(RunError::query_failed(
+                "argument count",
+                format!(
+                    "the statement takes {} arguments, {} given",
+                    stmt.params().len(),
+                    args.len()
+                ),
+            ));
+        }
         let params: Vec<PgArg<'_>> = args.iter().map(PgArg).collect();
         let row_stream = client
             .query_raw(&stmt, params)

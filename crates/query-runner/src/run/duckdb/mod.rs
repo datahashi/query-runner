@@ -8,6 +8,7 @@
 use crate::BoxFuture;
 mod decode;
 mod types;
+mod words;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -27,6 +28,7 @@ use crate::run::{
 
 use decode::decode_arrow_cell;
 use types::{build_column_metas, describe_columns, wrap_timetz_projection};
+use words::without_literals;
 
 /// Environment variable providing the root directory for relative DuckDB DSNs.
 const FILES_ROOT_ENV: &str = "QUERY_RUNNER_FILES_ROOT";
@@ -124,16 +126,15 @@ fn strip_last_extension(base: &str) -> &str {
 /// Checks whether `sql` contains a keyword forbidden on DuckDB warehouses.
 ///
 /// Words are split on any character other than an ASCII letter, digit, or
-/// underscore, including inside string literals and comments.
+/// underscore, comments included. String literals are data and are not read.
 pub fn check_forbidden_statement(sql: &str) -> Result<(), RunError> {
-    let upper = sql.to_uppercase();
+    let upper = without_literals(sql).to_uppercase();
     for word in upper.split(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')) {
         if FORBIDDEN_KEYWORDS.contains(&word) {
-            return Err(RunError::Unreachable {
-                detail: Some(format!(
-                    "forbidden statement: {word} is not permitted on duckdb backend"
-                )),
-            });
+            return Err(RunError::query_failed(
+                "forbidden statement",
+                format!("forbidden statement: {word} is not permitted on duckdb backend"),
+            ));
         }
     }
     Ok(())
