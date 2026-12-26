@@ -401,3 +401,19 @@ fn read_file_tail_round_trips_timestamps_and_creates_private_file_mode() {
     assert_eq!(records[0].duration_ms, 42);
     assert_eq!(records[0].arg_count, 3);
 }
+
+/// `?n=` reaches this from the request, so no count may size a buffer or grow past the limit.
+#[test]
+fn read_file_tail_returns_at_most_a_thousand_records() {
+    let dir = TempDir::new("file-tail-limit");
+    let path = dir.path().join("queries.jsonl");
+    let body: String = (0..1001)
+        .map(|n| format!("{{\"request_id\":\"r{n}\",\"op\":\"sql\",\"status\":200}}\n"))
+        .collect();
+    fs::write(&path, body).expect("write jsonl");
+
+    let got = read_file_tail(path.to_str().unwrap(), usize::MAX);
+    assert_eq!(got.len(), 1000);
+    assert_eq!(got[0].request_id, "r1");
+    assert_eq!(got[999].request_id, "r1000");
+}
