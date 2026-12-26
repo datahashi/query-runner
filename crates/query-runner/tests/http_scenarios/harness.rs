@@ -323,27 +323,6 @@ pub(super) fn mask_json(value: &mut Value) {
     }
 }
 
-pub(super) fn mask_tmp_paths(value: &mut Value, tmp_prefix: &str) {
-    match value {
-        Value::String(s) => {
-            if s.contains(tmp_prefix) {
-                *s = s.replace(tmp_prefix, "<tmp>");
-            }
-        }
-        Value::Object(obj) => {
-            for v in obj.values_mut() {
-                mask_tmp_paths(v, tmp_prefix);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                mask_tmp_paths(item, tmp_prefix);
-            }
-        }
-        _ => {}
-    }
-}
-
 /// The responses one scenario gets, checked against `testdata/snapshots/http/<scenario>.json`.
 pub(super) struct Seen {
     scenario: &'static str,
