@@ -11,11 +11,12 @@ use serde::{Deserialize, Serialize};
 use crate::http::ServerInner;
 use crate::http::error::{ApiError, json_response};
 use crate::log::Event;
+use crate::run::{RunError, load_error_class};
 use crate::schema::SchemaError;
 use crate::{policy, schema};
 
-use super::authenticate_and_read;
 use super::sql::unpoliced_deny_message;
+use super::{RequestContext, authenticate_and_read};
 
 #[derive(Debug, Default, Deserialize)]
 pub(super) struct SchemaRequest {
@@ -31,6 +32,7 @@ pub(super) struct SchemaRequest {
 
 #[derive(Serialize)]
 pub(super) struct SchemaResponse<'a> {
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub(super) request_id: &'a str,
     tables: Vec<schema::Table>,
     pub(super) columns: Vec<schema::Column>,
@@ -135,12 +137,17 @@ pub(super) async fn handle_schema(
         }
     };
 
-    let catalog = match ctx
-        .server
-        .introspector
-        .introspect(exec, warehouse.engine, &schemas)
-        .await
-    {
+    // WHY: one limit over both catalog queries. Dropping the call cancels the running one.
+    let timeout = snap.ops.statement_timeout;
+    let introspection =
+        ctx.server
+            .introspector
+            .introspect(exec, warehouse.engine, &schemas, timeout);
+    let outcome = match tokio::time::timeout(timeout, introspection).await {
+        Ok(outcome) => outcome,
+        Err(_) => Err(SchemaError::Query(RunError::Timeout)),
+    };
+    let catalog = match outcome {
         Ok(cat) => cat,
         Err(SchemaError::UnsupportedEngine { engine }) => {
             let message = if engine.is_empty() {
@@ -153,6 +160,11 @@ pub(super) async fn handle_schema(
                 "unsupported_backend",
                 message,
             ));
+        }
+        Err(SchemaError::Query(err @ RunError::Timeout)) => {
+            let (timed_out, _) =
+                ApiError::from_run_error(&err, &ctx.request_id, &ctx.tenant_id, &ctx.source);
+            return ctx.fail(timed_out);
         }
         Err(err) => {
             ctx.server.warn(
@@ -169,6 +181,7 @@ pub(super) async fn handle_schema(
         }
     };
 
+    let catalog = hide_load_errors(&ctx, catalog);
     let out = if warehouse.engine.has_table_rules() {
         filter_catalog(&catalog, doc)
     } else {
@@ -185,6 +198,26 @@ pub(super) async fn handle_schema(
             errors: out.errors,
         },
     )
+}
+
+/// Replaces each table's load error with its class and logs what it said.
+fn hide_load_errors(ctx: &RequestContext, mut catalog: schema::Catalog) -> schema::Catalog {
+    for (table, message) in &mut catalog.errors {
+        ctx.server.warn(
+            &Event::new("table failed to load")
+                .field("request_id", &ctx.request_id)
+                .field("source", &ctx.source)
+                .field("table", table)
+                .field("error", message.as_str()),
+        );
+        *message = load_error_class(message).to_owned();
+    }
+    for table in &mut catalog.tables {
+        if let Some(message) = &mut table.error {
+            *message = load_error_class(message).to_owned();
+        }
+    }
+    catalog
 }
 
 /// Filters `catalog` to include only tables and columns allowed by `policy_doc`.

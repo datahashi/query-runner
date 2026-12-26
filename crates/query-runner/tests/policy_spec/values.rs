@@ -3,7 +3,9 @@
 use query_runner::policy::Document;
 use serde_json::{Value, json};
 
-use super::{allows, allows_with, denied, denies, doc, flat, hides_in, param_after};
+use super::{
+    allows, allows_with, denied, denies, describe, doc, flat, hides_in, param_after, run_in,
+};
 
 fn orders(fields: Value) -> Document {
     doc(json!({ "default": "deny", "tables": {
@@ -269,4 +271,50 @@ fn a_sampled_table_is_never_run_unconstrained() {
     ) {
         assert_eq!(param_after(&allow, "region=ANY("), &json!(["US", "EU"]));
     }
+}
+
+// A placeholder the caller has no argument for would be bound to a policy value.
+
+#[test]
+fn a_placeholder_without_an_argument_is_refused_wherever_it_hides() {
+    let p = listed();
+    for sql in [
+        "SELECT $1 FROM public.orders",
+        "SELECT $1::text AS v FROM public.orders",
+        "SELECT id FROM public.orders WHERE status = $1",
+        "SELECT id FROM public.orders LIMIT $1",
+        "SELECT id FROM public.orders OFFSET $1",
+        "SELECT id FROM public.orders ORDER BY $1::int",
+        "SELECT count(*) FILTER (WHERE status = $1) FROM public.orders",
+        "SELECT sum(amount) OVER (ORDER BY id ROWS $1 PRECEDING) FROM public.orders",
+        "SELECT CASE WHEN id = 1 THEN $1 END FROM public.orders",
+        "SELECT (SELECT $1) FROM public.orders",
+        "WITH c AS (SELECT $1 AS v) SELECT v FROM c, public.orders",
+        "SELECT id FROM public.orders UNION SELECT id FROM public.orders WHERE id = $1",
+        "SELECT json_object('k': $1) FROM public.orders",
+        "SELECT id FROM public.orders WHERE id = $0",
+        "SELECT id FROM public.orders WHERE id = $99999999999",
+    ] {
+        denied(&p, sql);
+    }
+}
+
+#[test]
+fn a_placeholder_past_the_arguments_is_refused() {
+    let deny = run_in(
+        &listed(),
+        "SELECT id, $2 AS stolen FROM public.orders WHERE amount > $1",
+        &[json!(100)],
+        "public",
+    )
+    .expect_err("$2 is a policy parameter, not the caller's");
+    assert_eq!(deny.grain.as_str(), "unresolved_ref", "{}", describe(&deny));
+}
+
+#[test]
+fn a_dollar_number_in_a_literal_or_comment_is_not_a_placeholder() {
+    allows(
+        &listed(),
+        "SELECT id, '$7' AS a, $$ $8 $$ AS b FROM public.orders -- $9\n/* $10 */",
+    );
 }

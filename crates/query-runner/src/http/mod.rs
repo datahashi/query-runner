@@ -15,7 +15,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use axum::Router;
 
@@ -70,12 +70,13 @@ impl ReloadHook {
 ///
 /// Production code uses [`schema::Introspector`]; tests may substitute a fake.
 pub trait CatalogIntrospector: Send + Sync {
-    /// Introspects `schemas` for `engine` using `exec`.
+    /// Introspects `schemas` for `engine` using `exec`, giving each catalog query `timeout`.
     fn introspect<'a>(
         &'a self,
         exec: Arc<dyn Executor>,
         engine: Engine,
         schemas: &'a [String],
+        timeout: Duration,
     ) -> BoxFuture<'a, Result<schema::Catalog, SchemaError>>;
 }
 
@@ -87,10 +88,11 @@ impl CatalogIntrospector for DefaultCatalogIntrospector {
         exec: Arc<dyn Executor>,
         engine: Engine,
         schemas: &'a [String],
+        timeout: Duration,
     ) -> BoxFuture<'a, Result<schema::Catalog, SchemaError>> {
         Box::pin(async move {
             schema::Introspector::new(exec.as_ref(), engine.as_str())
-                .introspect(schemas, None)
+                .introspect(schemas, Some(timeout))
                 .await
         })
     }

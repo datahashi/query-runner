@@ -279,16 +279,14 @@ pub fn inline_simple_query_args(sql: &str, args: &[Value]) -> Result<String, Run
                     // Only treat as a parameter if not immediately followed by an identifier character.
                     if !bytes.get(end_digits).is_some_and(|&c| is_ident_char(c)) {
                         let num_str = &sql[start_digits..end_digits];
-                        let idx: usize = num_str.parse().map_err(|_| RunError::Unreachable {
-                            detail: Some("invalid positional parameter".into()),
+                        let idx: usize = num_str.parse().map_err(|_| {
+                            RunError::query_failed("argument count", "invalid positional parameter")
                         })?;
                         if idx == 0 || idx > args.len() {
-                            return Err(RunError::Unreachable {
-                                detail: Some(format!(
-                                    "missing query argument ${idx} ({} provided)",
-                                    args.len()
-                                )),
-                            });
+                            return Err(RunError::query_failed(
+                                "argument count",
+                                format!("missing query argument ${idx} ({} provided)", args.len()),
+                            ));
                         }
                         out.push_str(&quote_sql_literal(&args[idx - 1])?);
                         i = end_digits;
@@ -353,9 +351,10 @@ fn quote_sql_literal(value: &Value) -> Result<String, RunError> {
 fn quote_sql_string(s: &str) -> Result<String, RunError> {
     // WHY: NUL bytes truncate C strings in Postgres protocol parsers and are rejected.
     if s.contains('\0') {
-        return Err(RunError::Unreachable {
-            detail: Some("string argument contains NUL byte".into()),
-        });
+        return Err(RunError::query_failed(
+            "invalid argument",
+            "string argument contains NUL byte",
+        ));
     }
     let escaped = s.replace('\'', "''");
     Ok(format!("'{escaped}'"))

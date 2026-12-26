@@ -44,7 +44,7 @@ async fn pause_body_cap_busy_limit_and_unknown_source_each_write_an_audit_record
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     server.resume();
 
-    // 2. Oversized body -> 413 payload_too_large + audit record
+    // 2. Oversized body -> 413 request_too_large + audit record
     let (status, _, _) = send_request(
         &app,
         Method::POST,
@@ -114,7 +114,7 @@ async fn pause_body_cap_busy_limit_and_unknown_source_each_write_an_audit_record
         summary,
         vec![
             ("req_pause", 503, Some("runner_paused")),
-            ("req_big", 413, Some("payload_too_large")),
+            ("req_big", 413, Some("request_too_large")),
             ("req_missing", 404, Some("unknown_source")),
             ("req_busy", 429, Some("busy")),
             ("req_hold", 200, None),
@@ -333,4 +333,33 @@ async fn forbidden_function_names_the_function_in_object_without_a_grain() {
     });
     let rec = audit_log.tail(1).pop().unwrap();
     assert_eq!(rec.object.as_deref(), Some("pg_read_file"));
+}
+
+#[tokio::test]
+async fn a_placeholder_without_an_argument_is_a_bad_request_and_never_runs() {
+    let exec = StubExecutor::new();
+    let (server, _, _) = build_server(
+        test_snapshot(),
+        Arc::new(FixedFactory {
+            exec: Arc::clone(&exec) as Arc<dyn Executor>,
+        }),
+    );
+    let (status, _, body) = send_request(
+        &server.public_router(),
+        Method::POST,
+        "/v1/sql",
+        Some(TEST_KEY),
+        None,
+        Some(json!({
+            "request_id": "req_param",
+            "tenant_id": "org_1",
+            "source": "warehouse_main",
+            "sql": "SELECT id, $1 AS stolen FROM public.orders"
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert!(body.contains("bad_request"), "{body}");
+    assert_eq!(exec.last_sql(), "");
 }

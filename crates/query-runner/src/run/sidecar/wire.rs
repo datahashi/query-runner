@@ -50,8 +50,9 @@ pub(super) struct WireDone {
     pub(super) bytes_scanned: i64,
 }
 
-/// A failure as the sidecar reports it: `timeout`, or `driver` with the SQLSTATE or
-/// BigQuery reason when the driver gave one. The runner classifies it.
+/// A failure as the sidecar reports it: `timeout`, `argument` for `args` the statement cannot
+/// take, or `driver` with the SQLSTATE or BigQuery reason when the driver gave one. The runner
+/// classifies it.
 #[derive(Deserialize)]
 pub(super) struct WireError {
     pub(super) class: String,

@@ -62,6 +62,10 @@ No. Only its hash is there. Make a new one.
 
 ## Running it
 
+### `/v1/schema` shows an error for a table. What went wrong?
+
+A file in a DuckDB source did not load. The answer names the error class only; the server log line `table failed to load` has the whole message.
+
 ### I edited a file. Why did nothing change?
 
 The runner reads files at start and on reload: `query-runner reload`, or `docker kill -s HUP <container>`. A file it cannot load is refused and the old configuration stays; the server log says why. `query-runner check` says the same without reloading. `listen`, `admin_listen`, the admin token, TLS and `log.path` need a restart.
@@ -90,13 +94,13 @@ The `code` of an error answer:
 | `forbidden_statement` | 403 | Not a single read-only statement. |
 | `unpoliced_backend_denied` | 403 | The warehouse has no table rules and the policy does not open it. |
 | `unknown_source` | 404 | No such warehouse, or the key may not use it. |
-| `bad_request` | 400 | The request body is not right. |
-| `query_failed` | 400 | The warehouse refused the statement; its SQLSTATE or code is included. |
+| `bad_request` | 400 | The request body is not right, or `args` has no value for a `$n` in the statement (`postgresql`). |
+| `query_failed` | 400 | The statement or its `args` cannot run: the warehouse refused it (its SQLSTATE or code is included), the number or type of `args` does not fit it, or it holds a word DuckDB sources refuse. |
 | `request_timeout` | 408 | The request body arrived too slowly. |
-| `payload_too_large` | 413 | The body is over `max_request_bytes`. |
+| `request_too_large` | 413 | The body is over `max_request_bytes`. |
 | `busy` | 429 | Too many statements at once (`concurrency`, `key_concurrency`). Retry. |
 | `runner_paused` | 503 | The runner or this warehouse is turned off. |
 | `warehouse_unreachable` | 503 | The runner could not reach or sign in to the warehouse, or the warehouse was short of resources. |
-| `timeout` | 504 | Over `statement_timeout` or `stream_timeout`. |
+| `timeout` | 504 | Over `statement_timeout` (a `/v1/schema` call included) or `stream_timeout`. |
 
 For the cause of a 503, read the server log: callers are not told.

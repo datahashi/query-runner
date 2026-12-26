@@ -47,8 +47,9 @@ type donePayload struct {
 	BytesScanned int64 `json:"bytes_scanned"`
 }
 
-// errorPayload is what the driver said about a failure: "timeout", or "driver" with the
-// SQLSTATE or BigQuery reason when the driver gave one. The runner decides from these facts,
+// errorPayload is what the driver said about a failure: "timeout", "argument" when the request's
+// args do not fit the statement, or "driver" with the SQLSTATE or BigQuery reason when the
+// driver gave one. The runner decides from these facts,
 // by the rules it applies to every engine, whether the statement or the connection failed.
 type errorPayload struct {
 	Class    string `json:"class"`
@@ -190,8 +191,13 @@ func run(ctx context.Context, in io.Reader, out io.Writer, opener dbOpener) erro
 			return err
 		}
 
-		var req request
-		if err := json.Unmarshal(line, &req); err != nil {
+		req, err := decodeRequest(line)
+		if err != nil {
+			// WHY: a skipped line would leave the runner waiting until its deadline.
+			_ = writer.write(streamReply{ID: requestID(line), Error: &errorPayload{
+				Class:  "driver",
+				Detail: "the request could not be decoded",
+			}})
 			continue
 		}
 
@@ -326,6 +332,10 @@ func classifyError(ctx context.Context, err error, secrets []string) errorPayloa
 		return errorPayload{Class: "timeout", Detail: "timeout"}
 	}
 	out := errorPayload{Class: "driver", Detail: scrubSecrets(err.Error(), secrets)}
+	if isArgumentError(err.Error()) {
+		out.Class = "argument"
+		return out
+	}
 	var (
 		snowflake *gosnowflake.SnowflakeError
 		stated    sqlStater
@@ -340,6 +350,15 @@ func classifyError(ctx context.Context, err error, secrets []string) errorPayloa
 		out.Reason = google.Errors[0].Reason
 	}
 	return out
+}
+
+// isArgumentError recognises database/sql's own refusal of the request's arguments, which it
+// reports only as text.
+func isArgumentError(message string) bool {
+	if strings.HasPrefix(message, "sql: converting argument ") {
+		return true
+	}
+	return strings.HasPrefix(message, "sql: expected ") && strings.Contains(message, " arguments, got ")
 }
 
 // sqlStater is the SQLSTATE accessor of a Databricks execution error.

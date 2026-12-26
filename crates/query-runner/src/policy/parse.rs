@@ -4,6 +4,7 @@ use parking_lot::Mutex;
 use std::fmt;
 
 use pg_query::ParseResult;
+use pg_query::protobuf::Token;
 
 // WHY: libpg_query keeps global parser state inside C; serializing parse and
 // deparse calls guarantees concurrent callers never race or corrupt state.
@@ -29,6 +30,25 @@ pub fn warm_parser() -> Result<(), ParseError> {
 pub(crate) fn parse_query(sql: &str) -> Result<ParseResult, ParseError> {
     let _guard = PARSER_LOCK.lock();
     pg_query::parse(sql).map_err(|err| ParseError(err.to_string()))
+}
+
+/// The number of every `$n` in `sql`, `None` for one too large to read.
+///
+/// WHY: the lexer finds a placeholder wherever the parse tree puts it, so no node type can be
+/// missed, and one written inside a literal or a comment is not one.
+pub(crate) fn placeholders(sql: &str) -> Result<Vec<Option<usize>>, ParseError> {
+    let _guard = PARSER_LOCK.lock();
+    let scanned = pg_query::scan(sql).map_err(|err| ParseError(err.to_string()))?;
+    Ok(scanned
+        .tokens
+        .iter()
+        .filter(|token| token.token() == Token::Param)
+        .map(|token| {
+            let start = usize::try_from(token.start).ok()?;
+            let end = usize::try_from(token.end).ok()?;
+            sql.get(start..end)?.strip_prefix('$')?.parse().ok()
+        })
+        .collect())
 }
 
 pub(crate) fn deparse_query(tree: &ParseResult) -> Result<String, ParseError> {

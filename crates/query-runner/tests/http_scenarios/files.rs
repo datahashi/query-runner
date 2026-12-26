@@ -7,9 +7,9 @@ use axum::http::Method;
 use query_runner::audit;
 use query_runner::config::SharedConfig;
 use query_runner::http::{Server, ServerOptions};
-use serde_json::{Value, json};
+use serde_json::json;
 
-use super::harness::{Seen, TempDir, fixed_clock, mask_json, mask_tmp_paths, send, sha256_of};
+use super::harness::{Seen, TempDir, fixed_clock, send, sha256_of};
 
 fn create_parquet_file(path: &Path) {
     let conn = duckdb::Connection::open_in_memory().unwrap();
@@ -218,39 +218,10 @@ async fn fs04_malformed_csv_reports_error() {
         None,
     )
     .await;
-    let mut actual_json: Value = serde_json::from_slice(&r0.body).unwrap();
-    mask_json(&mut actual_json);
-    let tmp_prefix = dir.path().to_string_lossy();
-    mask_tmp_paths(&mut actual_json, &tmp_prefix);
-    // WHY: DuckDB truncates the SQL echo in `LINE 1: CREATE VIEW ...` based on
-    // the absolute path length of the temporary directory, so normalize the
-    // trailing `LINE 1:` echo before comparing the full diagnostic body.
-    fn strip_sql_echo(val: &Value) -> Value {
-        let mut cloned = val.clone();
-        if let Some(obj) = cloned.as_object_mut() {
-            if let Some(errs) = obj.get_mut("errors").and_then(Value::as_object_mut) {
-                for msg in errs.values_mut() {
-                    if let Some(s) = msg.as_str()
-                        && let Some((head, _)) = s.split_once("\nLINE 1: ")
-                    {
-                        *msg = Value::String(head.to_owned());
-                    }
-                }
-            }
-            if let Some(tables) = obj.get_mut("tables").and_then(Value::as_array_mut) {
-                for tbl in tables {
-                    if let Some(err) = tbl.get_mut("error")
-                        && let Some(s) = err.as_str()
-                        && let Some((head, _)) = s.split_once("\nLINE 1: ")
-                    {
-                        *err = Value::String(head.to_owned());
-                    }
-                }
-            }
-        }
-        cloned
-    }
-    seen.push_body(&r0, json!({ "json": strip_sql_echo(&actual_json) }));
+    // WHY: DuckDB's message quotes server paths; a caller gets the error class only.
+    let text = String::from_utf8_lossy(&r0.body);
+    assert!(!text.contains(&*dir.path().to_string_lossy()), "{text}");
+    seen.push(&r0);
 
     let r1 = send(
         &app,

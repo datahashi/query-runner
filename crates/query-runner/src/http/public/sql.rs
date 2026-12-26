@@ -41,6 +41,7 @@ pub(super) struct SqlRequest {
 
 #[derive(Serialize)]
 pub(super) struct SqlResponse<'a> {
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub(super) request_id: &'a str,
     pub(super) columns: Vec<run::Column>,
     pub(super) rows: Vec<Vec<Value>>,
@@ -261,6 +262,9 @@ fn check_policy(
             unpoliced_deny_message(key, warehouse),
         ),
         policy::Refusal::Denied(deny) => ApiError::from_policy_deny(&deny),
+        policy::Refusal::Arguments(message) => {
+            ApiError::simple(StatusCode::BAD_REQUEST, "bad_request", message)
+        }
     })
 }
 

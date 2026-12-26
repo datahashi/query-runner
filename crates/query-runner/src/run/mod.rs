@@ -34,7 +34,8 @@ pub use clickhouse::{
 };
 pub use collect::{Collector, MAX_MATERIALIZED_BYTES, cell_bytes, collect_query, row_bytes};
 pub use duckdb::{
-    DuckdbExecutor, DuckdbOptions, check_forbidden_statement, open_duckdb, table_name_for,
+    DuckdbExecutor, DuckdbOptions, check_forbidden_statement, load_error_class, open_duckdb,
+    table_name_for,
 };
 pub use error::{
     RunError, SinkError, classify_driver_error, classify_sqlstate, is_statement_sqlstate,

@@ -2,9 +2,8 @@
   {
     "body": {
       "json": {
-        "code": "payload_too_large",
+        "code": "request_too_large",
         "detail": "request body is too large",
-        "request_id": "",
         "status": 413,
         "title": "Payload Too Large",
         "type": "about:blank"

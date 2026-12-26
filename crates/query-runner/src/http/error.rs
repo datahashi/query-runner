@@ -41,6 +41,7 @@ pub(crate) struct Problem<'a> {
     pub status: u16,
     pub detail: &'a str,
     pub code: &'a str,
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub request_id: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grain: Option<&'a str>,
@@ -183,7 +184,7 @@ pub(crate) fn json_response<T: Serialize>(status: StatusCode, value: &T) -> Resp
             response
         }
         Err(_) => {
-            let fallback = br#"{"type":"about:blank","title":"Internal Server Error","status":500,"detail":"failed to encode response","code":"internal","request_id":""}"#;
+            let fallback = br#"{"type":"about:blank","title":"Internal Server Error","status":500,"detail":"failed to encode response","code":"internal"}"#;
             let mut response =
                 (StatusCode::INTERNAL_SERVER_ERROR, fallback.as_slice()).into_response();
             response

@@ -1,17 +1,19 @@
 //! `POST /v1/schema`: filters, unpoliced sources and backends without introspection.
 
 use std::sync::Arc;
+use std::time::Duration;
 
-use axum::http::Method;
-use query_runner::config::{Engine, Key, Warehouse};
+use axum::http::{Method, StatusCode};
+use query_runner::config::{Engine, Key, SharedConfig, Warehouse};
 use query_runner::egress;
+use query_runner::http::{Server, ServerOptions};
 use query_runner::run::Executor;
 use serde_json::json;
 
 use super::fakes::{FakeExecutor, StaticFactory, UnsupportedIntrospector};
 use super::harness::{
-    Seen, TEST_KEY, baseline_snapshot, build_server, build_server_full, open_policy, send,
-    sha256_of,
+    Seen, TEST_KEY, baseline_snapshot, build_server, build_server_full, fixed_clock, open_policy,
+    send, sha256_of,
 };
 
 #[tokio::test]
@@ -205,4 +207,30 @@ async fn schema_unsupported_backend() {
     .await;
     seen.push(&r0);
     seen.check();
+}
+
+/// The catalog query never returns, so only the runner's own statement timeout ends the call.
+#[tokio::test]
+async fn schema_stops_at_the_statement_timeout() {
+    let (exec, _block, _entered) = FakeExecutor::blocking();
+    let server = Server::new(
+        ServerOptions::new(SharedConfig::new(baseline_snapshot()))
+            .with_executor_factory(Arc::new(StaticFactory {
+                exec: exec as Arc<dyn Executor>,
+            }))
+            .with_clock(fixed_clock()),
+    );
+    let app = server.public_router();
+    let call = send(
+        &app,
+        Method::POST,
+        "/v1/schema",
+        Some(TEST_KEY),
+        Some(json!({"request_id":"req_slow","tenant_id":"org","source":"warehouse_main"})),
+        None,
+    );
+    let response = tokio::time::timeout(Duration::from_secs(10), call)
+        .await
+        .expect("the runner gives up after the 1s statement_timeout");
+    assert_eq!(response.status, StatusCode::GATEWAY_TIMEOUT);
 }

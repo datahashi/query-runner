@@ -259,6 +259,7 @@ impl CatalogIntrospector for BaselineIntrospector {
         _exec: Arc<dyn Executor>,
         _engine: Engine,
         _schemas: &'a [String],
+        _timeout: Duration,
     ) -> BoxFuture<'a, Result<schema::Catalog, SchemaError>> {
         Box::pin(async move {
             Ok(schema::Catalog {
@@ -318,6 +319,7 @@ impl CatalogIntrospector for UnsupportedIntrospector {
         _exec: Arc<dyn Executor>,
         _engine: Engine,
         _schemas: &'a [String],
+        _timeout: Duration,
     ) -> BoxFuture<'a, Result<schema::Catalog, SchemaError>> {
         Box::pin(async move {
             Err(SchemaError::UnsupportedEngine {

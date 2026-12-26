@@ -3,6 +3,8 @@
 use std::io::Write;
 use std::path::Path;
 
+use serde_json::Value;
+
 use crate::policy::{self, Refusal};
 
 use super::{CliError, Env, edit, fail};
@@ -29,9 +31,13 @@ pub(super) fn can(
     if !warehouse.enabled {
         return no(format!("source {source} is turned off"));
     }
+    // WHY: `can` is given no arguments, so it stands one in for each placeholder. Each is a
+    // bound value the decision never reads. The limit is the most a PostgreSQL statement takes.
+    let written = policy::highest_placeholder(sql).min(usize::from(u16::MAX));
+    let stand_ins = vec![Value::Null; written];
     match policy::enforce(
         sql,
-        &[],
+        &stand_ins,
         snapshot.policy_for(key),
         warehouse.engine.has_table_rules(),
         &warehouse.schemas,
@@ -40,7 +46,7 @@ pub(super) fn can(
             writeln!(out, "yes (policy {})", key.policy).map_err(fail)?;
             if allowed.sql != sql {
                 writeln!(out, "runs as: {}", allowed.sql).map_err(fail)?;
-                for (at, arg) in allowed.args.iter().enumerate() {
+                for (at, arg) in allowed.args.iter().enumerate().skip(written) {
                     writeln!(out, "  ${} = {arg}", at + 1).map_err(fail)?;
                 }
             }
@@ -52,5 +58,6 @@ pub(super) fn can(
             key.policy, warehouse.engine
         )),
         Err(Refusal::Denied(deny)) => no(format!("{} (policy {})", deny.message, key.policy)),
+        Err(Refusal::Arguments(message)) => no(message),
     }
 }

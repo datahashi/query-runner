@@ -154,7 +154,7 @@ async fn duckdb_lockdown_blocks_forbidden_keywords_and_paths_outside_directory()
         );
     }
 
-    // Forbidden keywords are refused before execution, including inside string literals.
+    // Forbidden keywords are refused before execution.
     let forbidden_queries = [
         ("INSTALL", "INSTALL httpfs"),
         ("LOAD", "LOAD httpfs"),
@@ -163,9 +163,6 @@ async fn duckdb_lockdown_blocks_forbidden_keywords_and_paths_outside_directory()
         ("PRAGMA", "PRAGMA version"),
         ("SET", "SET threads=8"),
         ("CREATE", "CREATE TABLE bad (x INT)"),
-        ("SET", "SELECT 'please set threads=8' AS msg"),
-        ("LOAD", "SELECT 'load-test' AS msg"),
-        ("CREATE", "SELECT 'create!' AS msg"),
     ];
     for (keyword, sql) in forbidden_queries {
         let gate_err =
@@ -180,11 +177,19 @@ async fn duckdb_lockdown_blocks_forbidden_keywords_and_paths_outside_directory()
             .query(sql, &[], 10, None)
             .await
             .expect_err(&format!("query should reject {sql}"));
-        assert!(
-            query_err.to_string().contains("forbidden statement"),
-            "expected forbidden statement error for {sql}, got {query_err}"
+        assert_eq!(
+            query_err.query_error_class(),
+            Some("forbidden statement"),
+            "{sql}: the caller's mistake, got {query_err:?}"
         );
     }
+
+    // A word inside a string literal is data.
+    let literal = exec
+        .query("SELECT 'please set threads=8' AS msg", &[], 10, None)
+        .await
+        .expect("a literal runs");
+    assert_eq!(literal.rows, vec![vec![json!("please set threads=8")]]);
 
     exec.close().await;
     let _ = fs::remove_dir_all(&dir);
@@ -697,6 +702,32 @@ fn a_forbidden_word_inside_an_identifier_passes_the_word_gate() {
         "SELECT 1; SET threads=1",
         "select 1 as x, (load)",
         "COPY(x)",
+    ] {
+        assert!(check_forbidden_statement(sql).is_err(), "{sql}");
+    }
+}
+
+#[test]
+fn a_forbidden_word_inside_a_string_literal_passes_the_word_gate() {
+    for sql in [
+        "SELECT 'load-test', 'it''s set', E'a\\' copy', $$create$$, $t$attach$t$",
+        "SELECT 'a' AS x, e'install' AS y -- it's fine",
+    ] {
+        check_forbidden_statement(sql).unwrap_or_else(|err| panic!("{sql}: {err}"));
+    }
+}
+
+/// A quote that opens no literal must not hide the words after it.
+#[test]
+fn a_quote_in_a_comment_or_identifier_does_not_hide_a_forbidden_word() {
+    for sql in [
+        "SELECT 1 -- it's\n; SET threads=1",
+        "SELECT 1 /* ' */ ; SET threads=1 /* ' */",
+        "SELECT 1 /* /* */ ' */ ; SET threads=1 --'",
+        "SELECT \"'\"; SET threads=1; SELECT '",
+        "SELECT a$$; SET threads=1; SELECT b$$",
+        "SELECT name'\\'; SET threads=1; SELECT ''",
+        "SELECT 'unterminated SET",
     ] {
         assert!(check_forbidden_statement(sql).is_err(), "{sql}");
     }

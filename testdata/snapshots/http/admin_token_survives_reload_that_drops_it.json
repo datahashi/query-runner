@@ -4,7 +4,6 @@
       "json": {
         "code": "unauthorized",
         "detail": "admin token required",
-        "request_id": "",
         "status": 401,
         "title": "Unauthorized",
         "type": "about:blank"

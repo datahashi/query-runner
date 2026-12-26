@@ -27,6 +27,9 @@ pub const DEFAULT_RING_CAPACITY: usize = 1000;
 /// Default number of records returned by [`Logger::tail`] when `0` is passed.
 pub const DEFAULT_TAIL_LIMIT: usize = 100;
 
+/// Most records a tail returns, from the ring or from the file.
+pub const MAX_TAIL_LIMIT: usize = 1000;
+
 /// Maximum JSONL line length read by [`read_file_tail`].
 const MAX_LINE_BYTES: usize = 1024 * 1024;
 
@@ -278,13 +281,15 @@ impl Logger {
     }
 }
 
-/// Reads the last `n` valid JSONL records from `path`. Returns an empty vector
+/// Reads the last `n` (at most [`MAX_TAIL_LIMIT`]) valid JSONL records from `path`. Returns an empty vector
 /// when `n == 0`, `path` is empty or `"-"`, or the file cannot be opened.
 /// Corrupt lines are skipped.
 pub fn read_file_tail(path: &str, n: usize) -> Vec<Record> {
     if path.is_empty() || path == "-" || n == 0 {
         return Vec::new();
     }
+    // WHY: `n` comes from a request and sizes the buffer below.
+    let n = n.min(MAX_TAIL_LIMIT);
     let Ok(file) = File::open(path) else {
         return Vec::new();
     };

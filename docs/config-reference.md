@@ -71,7 +71,7 @@ Ops settings are the kill switch and caps. They grant no access.
 |---|---|---|---|
 | `key_concurrency` | O | no limit of its own | Statements one key may run at once, so that one caller cannot take every place. A key over it gets `429 busy`. Must be ≥ 1. |
 | `enabled` | O | `true` | `false` pauses: requests get `503 runner_paused`. Env `QUERY_RUNNER_ENABLED` overrides. |
-| `statement_timeout` | O | `60s` | Cancels one statement. Duration string (e.g. `30s`, `2m`). Must be > 0. |
+| `statement_timeout` | O | `60s` | Cancels one statement, and bounds a `/v1/schema` call as a whole (`504 timeout`). Duration string (e.g. `30s`, `2m`). Must be > 0. |
 | `concurrency` | O | `8` | Statements in flight at once. Must be ≥ 1. |
 | `max_rows` | O | `100000` | Rows per normal request. Must be ≥ 1. |
 | `max_request_bytes` | O | `1048576` | Request body cap. Must be ≥ 1. |
@@ -261,5 +261,5 @@ All on `admin_listen`. With `admin_token_sha256` set, each call needs `Authoriza
 | `POST /admin/v1/resume` | Turns it back on. |
 | `POST /admin/v1/reload` | Reloads files. |
 | `GET /admin/v1/status` | Reports state. |
-| `GET /admin/v1/logs` | Reads recent audit lines. |
+| `GET /admin/v1/logs` | Reads recent audit lines into `items`, oldest first: the last `?n=` of them, `100` when `n` is left out or not a positive number, and never more than `1000`. |
 | `GET /metrics` | Prometheus text: requests by operation, status and code; durations; in-flight; enabled. |

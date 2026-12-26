@@ -4,7 +4,6 @@
       "json": {
         "code": "forbidden",
         "detail": "address not allowed",
-        "request_id": "",
         "status": 403,
         "title": "Forbidden",
         "type": "about:blank"

@@ -23,6 +23,15 @@ pub use enforce::{Refusal, enforce};
 pub use gate::gate;
 pub use parse::{ParseError, warm_parser};
 
+/// The highest `$n` written in `sql`, for a caller that has the statement but not its
+/// arguments. Zero when there is none or the text cannot be read.
+pub fn highest_placeholder(sql: &str) -> usize {
+    parse::placeholders(sql)
+        .ok()
+        .and_then(|found| found.into_iter().flatten().max())
+        .unwrap_or(0)
+}
+
 /// Enforcement grain at which a statement was denied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

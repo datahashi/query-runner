@@ -102,6 +102,9 @@ flowchart LR
   scopes the source to the key (`src/config/mod.rs`), the policy decides and rewrites the SQL
   (`src/http/public/`), unpoliced backends are refused for policed keys (`src/http/public/`),
   schema answers are filtered (`filter_catalog`, `src/http/public/`); the HTTP scenarios and the policy snapshots.
+- Reading a policy's row-filter values through a caller's own `$n`: plausible/tenant. Control: on
+  `postgresql` a statement may only name placeholders that `args` fills, since policy values are
+  bound after them (`src/policy/decide.rs`); `policy_spec/values.rs`.
 - Admin API reachable from the public port: plausible/system. Control: admin routes live on their
   own router and listener (`src/http/admin.rs`), the `public_does_not_mount_admin` scenario and
   the `http_scenarios` tests; the admin token is checked against the startup

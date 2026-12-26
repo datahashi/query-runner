@@ -418,6 +418,9 @@ impl SidecarExecutor {
             return RunError::Timeout;
         }
         let detail = self.scrub(&err.detail);
+        if err.class == "argument" {
+            return RunError::query_failed("invalid argument", detail);
+        }
         let sqlstate = err.sqlstate.filter(|code| !code.is_empty());
         let reason = err.reason.filter(|reason| !reason.is_empty());
         match (sqlstate, reason) {
