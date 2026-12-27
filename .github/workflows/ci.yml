@@ -113,3 +113,16 @@ jobs:
         with:
           tool: cargo-deny
       - run: cargo deny check advisories bans licenses sources
+
+  # WHY: the README's local walkthrough is only true while these scripts pass.
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait
+      - run: |
+          for script in compose/smoke*.py; do python3 "$script"; done
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
