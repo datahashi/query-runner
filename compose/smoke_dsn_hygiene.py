@@ -136,7 +136,7 @@ def main() -> int:
         body={"request_id": "req_dsnhy_ping", "tenant_id": "org_smoke", "source": "warehouse_broken"},
     )
     print(f"ping broken source: {status} {text}")
-    if status != 503 or (body or {}).get("error") != "warehouse_unreachable":
+    if status != 503 or (body or {}).get("code") != "warehouse_unreachable":
         fail(f"ping broken source: wanted 503 warehouse_unreachable, got {status} {body}")
     assert_clean("ping response body", text)
 
@@ -157,7 +157,7 @@ def main() -> int:
         },
     )
     print(f"sql against broken source: {status} {text}")
-    if status != 503 or (body or {}).get("error") != "warehouse_unreachable":
+    if status != 503 or (body or {}).get("code") != "warehouse_unreachable":
         fail(f"sql against broken source: wanted 503 warehouse_unreachable, got {status} {body}")
     assert_clean("sql response body", text)
 
@@ -170,7 +170,7 @@ def main() -> int:
         body={"request_id": "req_dsnhy_schema", "tenant_id": "org_smoke", "source": "warehouse_broken"},
     )
     print(f"schema against broken source: {status} {text}")
-    if status != 503 or (body or {}).get("error") != "warehouse_unreachable":
+    if status != 503 or (body or {}).get("code") != "warehouse_unreachable":
         fail(f"schema against broken source: wanted 503 warehouse_unreachable, got {status} {body}")
     assert_clean("schema response body", text)
 

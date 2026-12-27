@@ -82,57 +82,57 @@ def sql(request_id: str, statement: str):
 # fixture, including public.customers).
 #
 # want is None for an allow row (just expect 200); otherwise a dict of the
-# exact error/grain/object/rule the runner must return.
+# exact code/grain/object/rule the runner must return.
 ROWS = [
     (1, "orders.id, orders.amount", "SELECT id, amount FROM public.orders", None),
     (
         2,
         "orders.internal_cost",
         "SELECT internal_cost FROM public.orders",
-        {"error": "policy_denied", "grain": "field", "object": "public.orders.internal_cost", "rule": "public.orders"},
+        {"code": "policy_denied", "grain": "field", "object": "public.orders.internal_cost", "rule": "public.orders"},
     ),
     (
         3,
         "orders.* (star)",
         "SELECT * FROM public.orders",
-        {"error": "policy_denied", "grain": "field", "object": "public.orders.internal_cost", "rule": "public.orders"},
+        {"code": "policy_denied", "grain": "field", "object": "public.orders.internal_cost", "rule": "public.orders"},
     ),
     (
         4,
         "employees.id",
         "SELECT id FROM public.employees",
-        {"error": "policy_denied", "grain": "table", "object": "public.employees", "rule": "public.employees"},
+        {"code": "policy_denied", "grain": "table", "object": "public.employees", "rule": "public.employees"},
     ),
     (
         5,
         "orders join employees",
         "SELECT o.id FROM public.orders o JOIN public.employees e ON e.id = o.customer_id",
-        {"error": "policy_denied", "grain": "table", "object": "public.employees", "rule": "public.employees"},
+        {"code": "policy_denied", "grain": "table", "object": "public.employees", "rule": "public.employees"},
     ),
     (6, "customers.name", "SELECT name FROM public.customers", None),
     (
         7,
         "customers.ssn",
         "SELECT ssn FROM public.customers",
-        {"error": "policy_denied", "grain": "field", "object": "public.customers.ssn", "rule": "public.customers"},
+        {"code": "policy_denied", "grain": "field", "object": "public.customers.ssn", "rule": "public.customers"},
     ),
     (
         8,
         "public.secret",
         "SELECT id FROM public.secret",
-        {"error": "policy_denied", "grain": "table", "object": "public.secret", "rule": ""},
+        {"code": "policy_denied", "grain": "table", "object": "public.secret", "rule": ""},
     ),
     (
         9,
         "pg_catalog.pg_user",
         "SELECT usename FROM pg_catalog.pg_user",
-        {"error": "policy_denied", "grain": "table", "object": "pg_catalog.pg_user", "rule": ""},
+        {"code": "policy_denied", "grain": "table", "object": "pg_catalog.pg_user", "rule": ""},
     ),
     (
         10,
         "unparsable SQL",
         "SELECT SELECT FROM",
-        {"error": "policy_denied", "grain": "unresolved_ref", "object": "", "rule": ""},
+        {"code": "policy_denied", "grain": "unresolved_ref", "object": "", "rule": ""},
     ),
 ]
 
@@ -152,7 +152,7 @@ def check_row(n: int, touches: str, statement: str, want: dict | None) -> None:
     if not isinstance(body, dict):
         fail(f"{label}: error body is not an object: {body!r}")
     got = {
-        "error": body.get("error"),
+        "code": body.get("code"),
         "grain": body.get("grain", ""),
         "object": body.get("object", ""),
         "rule": body.get("rule", ""),

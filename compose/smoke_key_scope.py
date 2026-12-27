@@ -85,17 +85,17 @@ def main():
         other_status, other_body = call(path, "warehouse_broken", SCOPED)
         ghost_status, ghost_body = call(path, "does_not_exist", SCOPED)
         print(f"{path} scoped/other: {other_status} {json.dumps(other_body)}")
-        if (other_status, other_body.get("error")) != (404, "unknown_source"):
+        if (other_status, other_body.get("code")) != (404, "unknown_source"):
             fail(f"{path}: scoped key on another source must be 404 unknown_source, got {other_status} {other_body}")
-        if (other_status, other_body.get("error"), other_body.get("message")) != (
-            ghost_status, ghost_body.get("error"), ghost_body.get("message")):
+        if (other_status, other_body.get("code"), other_body.get("detail")) != (
+            ghost_status, ghost_body.get("code"), ghost_body.get("detail")):
             fail(f"{path}: scoped key can tell a real other source from a missing one: {other_body} vs {ghost_body}")
         if "warehouse_broken" in json.dumps(other_body):
             fail(f"{path}: response names the out-of-scope source: {other_body}")
 
         status, body = call(path, "warehouse_broken", UNSCOPED)
         print(f"{path} unscoped/other: {status}")
-        if status != 503 or body.get("error") != "warehouse_unreachable":
+        if status != 503 or body.get("code") != "warehouse_unreachable":
             fail(f"{path}: unscoped key must still reach the other source (and hit its dead DSN), got {status} {body}")
     print("KEY SCOPE OK")
     return 0

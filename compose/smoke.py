@@ -101,7 +101,7 @@ def main() -> int:
     print(f"sql deny: {status} {json.dumps(denied)}")
     if status != 403:
         fail(f"denied table wanted 403, got {status}")
-    err = (denied or {}).get("error")
+    err = (denied or {}).get("code")
     if err != "policy_denied":
         fail(f"denied error wanted policy_denied, got {err!r}")
 
@@ -117,7 +117,7 @@ def main() -> int:
         },
     )
     print(f"sql forbidden: {status} {json.dumps(forbidden)}")
-    if status != 403 or (forbidden or {}).get("error") != "forbidden_statement":
+    if status != 403 or (forbidden or {}).get("code") != "forbidden_statement":
         fail(f"non-SELECT wanted 403 forbidden_statement, got {status} {forbidden}")
 
     status, unauth = request(
@@ -132,7 +132,7 @@ def main() -> int:
         },
     )
     print(f"sql bad key: {status} {json.dumps(unauth)}")
-    if status != 401 or (unauth or {}).get("error") != "unauthorized":
+    if status != 401 or (unauth or {}).get("code") != "unauthorized":
         fail(f"bad key wanted 401 unauthorized, got {status} {unauth}")
 
     status, catalog = request(
