@@ -61,6 +61,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # WHY: cosign signs with the workflow's own identity; there is no key to keep.
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -80,5 +82,11 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           refs=()
           for digest in *; do refs+=("$IMAGE@sha256:$digest"); done
-          docker buildx imagetools create -t "$IMAGE:$version" "${refs[@]}"
+          docker buildx imagetools create \
+            -t "$IMAGE:$version" -t "$IMAGE:${version%.*}" -t "$IMAGE:${version%%.*}" -t "$IMAGE:latest" \
+            "${refs[@]}"
           docker buildx imagetools inspect "$IMAGE:$version"
+          digest="$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{json .Manifest}}' | jq -r .digest)"
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+      - uses: sigstore/cosign-installer@v4
+      - run: cosign sign --yes "$IMAGE@$DIGEST"
