@@ -74,7 +74,7 @@ Its key is `smoke-runner-key`. The keys and passwords of this stack are public, 
 
 ### 3. Build from source
 
-The build links the DuckDB library (v1.4.1): download it from DuckDB's releases and set `DUCKDB_LIB_DIR` and `DUCKDB_INCLUDE_DIR` to its folder.
+The build needs `protoc` and `libclang`, and links the DuckDB library (v1.4.1): download it from DuckDB's releases and set `DUCKDB_LIB_DIR`, `DUCKDB_INCLUDE_DIR` and `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS) to its folder.
 
 ```bash
 cargo build --release -p query-runner --bin query-runner
@@ -119,7 +119,7 @@ query-runner check --dsn --config config
 
 ```bash
 docker exec -i <container> query-runner apply -f - < sales.yaml
-docker exec <container> query-runner can --key app --source sales "SELECT * FROM orders"
+docker exec <container> query-runner can --key app --source sales "SELECT id FROM orders"
 ```
 
 `get` and `describe` never print a connection string or a key hash. `apply` and `delete` never edit `config.yaml`, and refuse a change that would stop the runner from loading. To use `apply` in a container, mount the configuration folder, not the single file.

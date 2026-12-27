@@ -94,11 +94,15 @@ The `code` of an error answer:
 | `forbidden_statement` | 403 | Not a single read-only statement. |
 | `unpoliced_backend_denied` | 403 | The warehouse has no table rules and the policy does not open it. |
 | `unknown_source` | 404 | No such warehouse, or the key may not use it. |
+| `not_found` | 404 | No route serves this path. |
+| `method_not_allowed` | 405 | The path does not serve that method. |
 | `bad_request` | 400 | The request body is not right, or `args` has no value for a `$n` in the statement (`postgresql`). |
 | `query_failed` | 400 | The statement or its `args` cannot run: the warehouse refused it (its SQLSTATE or code is included), the number or type of `args` does not fit it, or it holds a word DuckDB sources refuse. |
 | `request_timeout` | 408 | The request body arrived too slowly. |
 | `request_too_large` | 413 | The body is over `max_request_bytes`. |
 | `busy` | 429 | Too many statements at once (`concurrency`, `key_concurrency`). Retry. |
+| `internal` | 500 | The runner failed to write the answer, or an admin reload was refused. |
+| `unsupported_backend` | 501 | `/v1/schema` is not implemented for this engine. |
 | `runner_paused` | 503 | The runner or this warehouse is turned off. |
 | `warehouse_unreachable` | 503 | The runner could not reach or sign in to the warehouse, or the warehouse was short of resources. |
 | `timeout` | 504 | Over `statement_timeout` (a `/v1/schema` call included) or `stream_timeout`. |

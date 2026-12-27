@@ -10,7 +10,7 @@
 #   RESTART   read once at boot; change it, then restart the process
 #
 # Minimum working file: `warehouses`, `keys`, `policies`. Everything else is optional.
-# Full explanation of each setting: docs/config/features/config-reference/design.md
+# Full explanation of each setting: docs/config-reference.md
 
 # ---------------------------------------------------------------------------
 # Network
@@ -134,7 +134,7 @@ keys:
 # ---------------------------------------------------------------------------
 # Policies — what a key may read.   REQUIRED (every key names one), RELOAD
 # ---------------------------------------------------------------------------
-# Default is deny. Deny wins. Full language: docs/policy/features/access-policy/design.md
+# Default is deny. Deny wins. Full language: docs/config-reference.md
 # You may also put one policy per file in `policies/<name>.yaml`.
 # In one policy, use `tables:` OR `rules:`, never both.
 
@@ -220,7 +220,7 @@ log:
 # QUERY_RUNNER_STATE_DIR          folder where an admin pause is kept across restarts
 # QUERY_RUNNER_ID                 fills {instance} in log.path
 # <your dsn_env names>            DSN strings, e.g. QUERY_RUNNER_WAREHOUSE_DSN
-# HOSTED_RUNNER_AWS_SECRET_ID     turns on hosted-sync; see docs/config/features/config-reference/design.md
+# HOSTED_RUNNER_AWS_SECRET_ID     turns on hosted-sync; see docs/config-reference.md
 # HOSTED_RUNNER_SYNC_INTERVAL     hosted-sync period (default 30s)
 # QUERY_RUNNER_FILES_ROOT         root directory for duckdb relative DSNs
 # QUERY_RUNNER_FILES_BUCKET       S3-compatible bucket for syncing duckdb file sources

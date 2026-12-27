@@ -178,6 +178,8 @@ Value operators: `eq`, `ne`, `in`, `not_in`, `is_null`, `is_not_null`. Each `val
 | `QUERY_RUNNER_FILES_BUCKET` | S3-compatible bucket name. When set, the process syncs DuckDB file sources from that bucket. |
 | `QUERY_RUNNER_FILES_SYNC_INTERVAL` | Files sync period. Default `30s`. Unset, unparseable, or `<= 0` uses the default. |
 | `QUERY_RUNNER_ALLOW_PRIVATE_EGRESS` | Lifts `egress: public_only` for the process when set to `1`, `t`, `T`, `true`, or `TRUE`. Unset or anything else leaves the rule in place. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | Long-lived or session keys, when there is no role. Prefer a role. |
+| `AWS_ENDPOINT_URL_SECRETSMANAGER`, `AWS_ENDPOINT_URL_STS` | Other addresses for those services, such as a local stand-in. |
 | `AWS_REGION` | Required when hosted sync or file sync builds an AWS client. |
 | `AWS_ROLE_ARN` | IAM role to use. With a web identity token file the SDK assumes it from the token; without one, the runner assumes it with the default chain's credentials. |
 | `AWS_WEB_IDENTITY_TOKEN_FILE` | A token file your platform writes (Kubernetes, Fly and others do), exchanged for `AWS_ROLE_ARN`. No long-lived key is needed. |
